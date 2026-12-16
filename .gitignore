@@ -2,7 +2,7 @@
 /course/
 /assets/
 /community_contributions/
-
+/docs/ignore/
 
 # Environment and secrets
 .env

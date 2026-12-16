@@ -43,7 +43,7 @@ Say if you want any of these changed.
 - Stage sorts in pipeline order, and Status sorts Lead, Qualified, Customer.
 - Overdue follow-ups are listed oldest first.
 - Tables load all their rows and search, sort and page in the browser. At these sizes that's quick, and typing in search feels instant.
-- Ports are 5173 (web) and 8765 (API). Tests use 5174 and 8766, so they can run while the app is open.
+- Ports are 5173 (web) and 8765 (API). Tests use 5174 and 8766, so they can run while the app is open. The tests that start and stop their own copy of the app use 5175 and 8767.
 
 ---
 
@@ -86,7 +86,7 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
 ## R2. Tables (Organizations, Contacts, Deals)
 
 - R2.1 Each table has a search box that updates as you type, ignores case and matches anywhere in the name. Contacts also match email. Deals also match the organization name.
-- R2.2 Clicking a column heading sorts by it, and a second click reverses the sort. Blank values sort last either way. The default is name A to Z, except Deals, which sorts by close date, soonest first.
+- R2.2 Clicking a column heading sorts by it, a second click reverses the sort, and further clicks keep switching between the two directions. Blank values sort last either way. The default is name A to Z, except Deals, which sorts by close date, soonest first.
 - R2.3 Tables show 25 rows a page, with the total count and page controls. Search and sort cover every row, not just the page.
 - R2.4 Search, sort, page and filter stay in the address, so coming back from a record returns to the same view.
 - R2.5 Each table has an Add button and Edit and Delete on every row. Clicking a row opens the record.
@@ -138,7 +138,7 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
 - R5.10 All figures change the moment a card lands, before the server replies. If the save fails, the card goes back and a message says so. Every failed move gets its own message.
 - R5.11 After a drop on Won or Lost, a message says what else changed, such as "Marked as Won. Close date set to today. Sam Carter is now a customer."
 - R5.12 Each column has an add button that opens the new deal form at that stage. The new card goes to the top of the column.
-- R5.13 Late cards show the Late chip. Cards can also be moved with the keyboard.
+- R5.13 Late cards show the Late chip. Cards can also be moved with the keyboard: Space picks a card up and drops it, and Enter opens the deal.
 
 ## R6. Dashboard
 
@@ -208,7 +208,7 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
   - The dashboard's data arrives in under 300ms.
   - A table opens in under a second.
   - A search keystroke updates within 100ms.
-  - Dragging a card stays smooth.
+  - Dragging a card stays smooth, with no task in the browser over 100ms during a drag.
 - R10.2 No errors in the browser console, on any screen.
 - R10.3 Every screen works on an empty database, and invites the first record.
 - R10.4 Laid out for screens 1280px wide and up, and usable down to 1024px. Chrome is the supported browser.
@@ -486,7 +486,7 @@ stage_changes  deal_id FK ON DELETE CASCADE, from_stage, to_stage, changed_at DA
 
 ## D6. API
 
-All paths are under `/api`, in JSON. Dates are ISO strings and money is in whole dollars. A validation error returns 422 with a message for each field, and a missing record returns 404.
+All paths are under `/api`, in JSON. Dates are ISO strings. Times are in UTC and end in `Z`, because SQLite stores them without a time zone. Money is in whole dollars. A validation error returns 422 with a message for each field, and a missing record returns 404.
 
 | Method and path | Purpose |
 |---|---|
@@ -516,7 +516,8 @@ All paths are under `/api`, in JSON. Dates are ISO strings and money is in whole
 
 ```
 package.json, package-lock.json   root scripts, frontend/ as an npm workspace
-pyproject.toml, uv.lock           backend/accountable/ as an installable package
+pyproject.toml, uv.lock           backend/accountable/ as an installable package, Alembic's settings in [tool.alembic]
+vitest.config.ts                  two projects: frontend/ and scripts/*.test.mjs
 playwright.config.ts              Chrome, the test servers on 5174 and 8766, no server reuse
 .gitignore                        node_modules, .venv, data/*.db, test output
 shared/
@@ -526,10 +527,12 @@ scripts/                          Node built-ins only, so they run before npm in
   dev.mjs                         npm run dev: setup, new database if needed, both servers, prints the address
   data.mjs                        npm run seed and npm run empty: setup, counts, asks, --yes
   test.mjs                        npm test: setup, type check, Vitest, pytest, Playwright, fails if any fail
-  setup.test.mjs                  tests for the install-if-stale and version checks
+  setup.test.mjs                  tests for the install-if-stale and version checks, run by Vitest
 backend/accountable/
-  main.py                         app, trusted hosts, JSON-only check, startup, routers
-  db.py                           engine, foreign keys on connect, migrations on start, new-database build and rename
+  main.py                         app, trusted hosts, JSON-only check, startup, one router per area
+  db.py                           the metadata every area's tables share, engine, foreign keys on connect,
+                                  write lock, migrations on start, new-database build and rename
+  deps.py                         request dependencies for every area: the connection and today's date
   cli.py                          seed and empty commands
   migrations/                     Alembic, with batch mode on
   crm/
@@ -537,62 +540,69 @@ backend/accountable/
     schemas.py                    Pydantic request and reply models
     rules.py                      stages, usual probabilities, late, the stage-change function, expected revenue
     timeline.py                   merged timelines for deals, contacts and organizations
-    dashboard.py                  headline figures, monthly series, funnel, follow-ups, recent activity
     sample_data.py                sample records, dated from a given day
     routers/
+      __init__.py                 gathers the CRM's routers into the one router main.py includes
       meta.py, organizations.py, contacts.py, deals.py, activities.py
-      pipeline.py, dashboard.py, search.py
+      pipeline.py, search.py
+      dashboard.py                the dashboard route and every figure it shows: headline figures,
+                                  monthly series, funnel, follow-ups, recent activity
       testing.py                  POST /test/reset, mounted only when ACCOUNTABLE_TEST=1
 backend/tests/
 frontend/
   package.json, index.html, tsconfig.json
   vite.config.ts                  /api proxy, 127.0.0.1, CORS off, server.fs limited
+  public/favicon.svg              so no page load logs a 404
   src/
     main.tsx, App.tsx             entry, routes, Query client
     styles.css                    Tailwind, D2 tokens, font imports
     lib/
-      api.ts                      fetch client, error types for 404, 422 and backend unreachable
+      api.ts                      fetch client, error types for 404, 422 and backend unreachable, the query client
       format.ts                   money, dates and times
       useToday.ts                 today's date, rechecked every minute and on focus
     components/
-      Shell.tsx                   sidebar, top bar, connection-lost banner
-      GlobalSearch.tsx            top-bar search with cmdk
+      Shell.tsx                   sidebar, top bar (it takes the search box as a prop), connection-lost banner
       DataTable.tsx               TanStack Table with search, sort, paging and URL state
       RecordPicker.tsx            searchable picker that can add a missing record
       ConfirmDelete.tsx           delete dialog with counts
+      Button.tsx, Dialog.tsx, Field.tsx, Checkbox.tsx   thin wrappers over Radix with the D2 styles
       LoadFailed.tsx, NotFound.tsx, EmptyState.tsx, Chip.tsx
     crm/
+      routes.tsx                  the CRM's routes and nav items, given to App.tsx
       queries.ts                  TanStack Query hooks for every API route
-      deals.ts                    stages, late, expected revenue and board totals
+      deals.ts                    stages, late, expected revenue, board totals, what a stage change fills in
+      deleteText.ts               the delete dialogs' sentences
       Timeline.tsx                timeline with Show more, follow-up ticks, edit and delete
+      StageBand.tsx               the stage band, used by the board and the dashboard
+      GlobalSearch.tsx            top-bar search with cmdk, given to the Shell
       forms/
       board/
-      charts/
       dashboard/
       pages/
-e2e/
+e2e/                              fixtures.ts and helpers.ts, with the spec files plan.md lists
 data/                             created on first run, the *.db file is gitignored
 docs/screenshots/                 the agent browser run's screenshots
 ```
 
 `crm/` holds everything specific to the sales CRM, on both sides, so a later business area gets its own folder beside it.
 
-- On the backend, `crm/` can import `db.py`, but `db.py` never imports `crm/`. Only `main.py`, `cli.py` and the migrations name `crm/`.
+- On the backend, `crm/` can import `db.py` and `deps.py`, but they never import `crm/`. Only `main.py`, `cli.py` and the migrations name `crm/`.
+- Every area's tables join the one `metadata` in `db.py`, so there's one migration history. Each area gives `main.py` one router.
 - On the frontend, `crm/` can use `lib/` and `components/`, but they never import from `crm/`.
 
 ## D8. Libraries
 
 | Job | Library |
 |---|---|
-| UI and build | React, Vite, TypeScript |
+| UI and build | React, Vite, TypeScript, `@vitejs/plugin-react` |
 | Pages | React Router |
-| Server data | TanStack Query (refetch on focus, invalidate everything after a write) |
+| Server data | TanStack Query (`networkMode: 'always'`, so nothing pauses when the browser reports being offline; refetch on focus; invalidate everything after a write) |
 | Tables | TanStack Table, searching, sorting and paging in the browser |
 | Charts | Recharts |
 | Drag and drop | `@dnd-kit/core`, with one droppable per column and its keyboard sensor |
 | Dialogs, menus, checkboxes | Radix UI |
 | Searchable pickers and global search | `cmdk` with Radix Popover |
-| Styling | Tailwind CSS, with the D2 tokens |
+| Styling | Tailwind CSS through `@tailwindcss/vite`, with the D2 tokens |
 | Forms | React Hook Form |
 | Dates | date-fns |
 | Messages | Sonner |
@@ -600,7 +610,7 @@ docs/screenshots/                 the agent browser run's screenshots
 | Fonts | the Fontsource packages in D2.1 |
 | Running both servers | concurrently, started by `dev.mjs` once it's installed |
 | Backend | FastAPI, Uvicorn, SQLAlchemy Core, Alembic, Pydantic, Faker (fixed seed, for people's names) |
-| Tests | Vitest, Testing Library, jsdom, pytest, httpx, `@playwright/test` |
+| Tests | Vitest, Testing Library (`@testing-library/react`, `user-event`, `jest-dom`), jsdom, pytest, httpx, `@playwright/test` |
 
 - **Before building:** check each library's current docs, because several have had recent major versions.
 - **Sample names:** organization and deal names are hand-written lists, so the sample data reads like a real business.
@@ -668,7 +678,7 @@ STATUS.md holds the run instructions for someone non-technical:
 - Starts its own API on 8766 and Vite on 5174, with a temporary database and `ACCOUNTABLE_TEST=1`. `reuseExistingServer` is off, so a test can never attach to the real app and change real data.
 - Every test fails on a console error, or on any request to an address outside the computer, which proves R9.5.
 - Drags use `page.mouse` with several small moves, because dnd-kit needs to see the pointer travel.
-- There's at least one spec file for each of success criteria 1 to 6 and 8, plus files for quality (console, keyboard, layout), failures (R11), security (R12) and a stress run at the R10.1 sizes, which runs last. D7 lists them.
+- There's at least one spec file for each of success criteria 1 to 6 and 8, plus files for quality (console, keyboard, layout), failures (R11), security (R12) and a stress run at the R10.1 sizes, which runs last. [`plan.md`](plan.md) lists them.
 
 **Agent browser run (criterion 9):**
 
