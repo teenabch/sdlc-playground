@@ -14,6 +14,9 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
+- `npm run empty` empties the database, to start with real data
+
+Both ask the user to type yes before wiping anything, and accept `--yes` to skip the question, for scripts and tests.
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 
