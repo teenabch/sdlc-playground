@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-This spec turns [`intent.md`](intent.md) into requirements (Part 1) and a design (Part 2). If they disagree, the intent wins: fix the spec. The stack is in [`TECH_STACK.md`](TECH_STACK.md). The look comes from the `brand` skill (`.claude/skills/brand/SKILL.md`).
+This spec turns [`intent.md`](intent.md) into requirements (Part 1) and a design (Part 2). If they disagree, the intent wins: fix the spec. The stack is in [`TECH_STACK.md`](TECH_STACK.md). The look comes from the `brand` skill (`.claude/skills/brand/SKILL.md`). The chosen design is [`mockups/4-chosen-design.html`](mockups/4-chosen-design.html), described in D13: build to it.
 
 ## Concerns
 
@@ -22,6 +22,7 @@ This spec turns [`intent.md`](intent.md) into requirements (Part 1) and a design
 11. **The fonts come from npm packages, not Google Fonts.** They're the same fonts, and this way they work offline.
 12. **Drag and drop uses `@dnd-kit/core` without `@dnd-kit/sortable`.** Another build of this app measured `sortable` at 241ms per drag step at 500 deals, because every card re-renders. `@dnd-kit/core` is stable and widely used, though its last release was in December 2024.
 13. **The end-to-end tests need Google Chrome installed.** `npm test` fails with a clear message if it's missing.
+14. **The sample data is about 60 deals, decided with the owner.** With 30, the monthly charts were sparse, with some months showing zero. The other records grow with it, and every month has a win (R9.2). The mockups still use the smaller example figures.
 
 ### Calls made where the intent was silent
 
@@ -142,11 +143,12 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
 ## R6. Dashboard
 
 - R6.1 A range control covers the month-by-month figures: Last 3 months, Last 6 months, Last 12 months (the default) and This year. Ranges include the current month. The choice is kept in the address.
-- R6.2 Summary tiles:
-  - Revenue won in the range.
-  - Deals won in the range.
-  - Open pipeline value, with a small bar split by stage.
-  - Expected revenue of open deals.
+- R6.2 Headline figures:
+  - Revenue won in the range, as the largest figure on the screen.
+  - Deals won and deals lost in the range.
+  - Open pipeline value and the number of open deals.
+  - Expected revenue of open deals, as a share of the open pipeline.
+  - A band of the four open stages, each block sized by its value, with its name, value and deal count. It links to the Pipeline.
 
   Open pipeline and expected revenue are figures for now, so the range doesn't apply to them.
 - R6.3 **Line chart:** revenue won per month in the range. Months with no wins show as zero, and the current month is marked "so far".
@@ -184,16 +186,16 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
 
 - R9.1 Every change is saved at once, and is still there after a refresh or a restart.
 - R9.2 **Sample data:** fictional, realistic, the same each time, and dated relative to the seed day.
-  - About 12 organizations, across at least 6 industries.
-  - About 40 contacts, at every status. The main contact of every won deal is a customer.
-  - About 30 deals at every stage:
-    - Won and Lost deals spread over the past 12 months, with at least one win this month, even when seeded on the 1st.
-    - Open deals closing in the next few months, and at least 3 late ones.
+  - About 16 organizations, across at least 6 industries.
+  - About 50 contacts, at every status. The main contact of every won deal is a customer.
+  - About 60 deals at every stage:
+    - Won and Lost deals spread over the past 12 months, with at least one win in every month, including this month, even when seeded on the 1st.
+    - Open deals closing in each of the next 3 months, and at least 5 late ones.
     - At least one deal with no main contact, and one contact with no organization.
-  - About 80 activities of all three types:
-    - At least 3 overdue follow-ups.
-    - At least 3 follow-ups due in the next 14 days.
-    - At least 2 follow-ups that are done.
+  - About 150 activities of all three types:
+    - At least 5 overdue follow-ups.
+    - At least 8 follow-ups due in the next 14 days.
+    - At least 5 follow-ups that are done.
   - A full stage history for every deal past New.
   - Emails and websites use the reserved `.example` domain.
 - R9.3 `npm run dev` is the one documented command. With Node and uv installed, it fetches what's missing, creates and seeds a new database, starts the app and prints its address.
@@ -234,7 +236,7 @@ There's no sign-in, so the app must only be reachable from this computer, and ot
 | 4 Pipeline drag, kept order, live totals, add in a column, late deals, Won and Lost rules | R5 |
 | 5 Timelines, stage-change entries, follow-ups | R3, R4, R5.2 |
 | 6 Dashboard figures for each range, month won, contact becomes customer | R5.2, R5.6, R6 |
-| 7 The look and the brand, a stunning dashboard | D2, D4 |
+| 7 The look and the brand, a stunning dashboard | D2, D4, D13 |
 | 8 A newcomer finds answers within a couple of clicks | R6.7, R6.8, R7, D3 |
 | 9 Agent browser run, then the owner signs off | D10 |
 
@@ -268,8 +270,10 @@ browser ── React app ── Vite (:5173, proxies /api) ── FastAPI (127.0
 | Body, table text | Instrument Sans | 14/20 | 400 |
 | Label, chip | Instrument Sans | 13/18 | 600 |
 | Dashboard greeting | Instrument Serif | 22/30 | 400 |
-| Tile figures | JetBrains Mono | 28/36 | 500 |
-| Card value | JetBrains Mono | 16/24 | 500 |
+| Revenue won figure | JetBrains Mono | 52/60 | 500 |
+| Other headline figures, board totals | JetBrains Mono | 24/30 | 500 |
+| Column total | JetBrains Mono | 18/24 | 500 |
+| Card value | JetBrains Mono | 19/26 | 500 |
 | Numbers in tables | JetBrains Mono | 13/20 | 400 |
 | Chart axes | JetBrains Mono | 12/16 | 400 |
 
@@ -346,29 +350,39 @@ browser ── React app ── Vite (:5173, proxies /api) ── FastAPI (127.0
 
 ### D4.1 Dashboard
 
+From mockup 3, "Big picture". Revenue is the one bold thing on the screen, and everything around it stays quiet. It all fits at 1440 by 900 with no page scrolling.
+
 ```
-Good morning. Here's where sales stand.            [3m][6m][12m][This year]
-+-------------+ +-------------+ +----------------------+ +-------------+
-| Revenue won | | Deals won   | | Open pipeline        | | Expected    |
-| $412,500    | | 14          | | $1,180,000 [██▆▃▂]   | | $498,000    |
-+-------------+ +-------------+ +----------------------+ +-------------+
-+--------------------------------------+ +----------------------------+
-| Revenue won by month (line)          | | Follow-ups                 |
-|                                      | | Overdue (3)                |
-+--------------------------------------+ | [ ] Call Ana Ruiz  2d late |
-+------------------+ +-----------------+ | Due today (1)              |
-| Won and lost     | | Funnel          | | Next 14 days (5)           |
-| by month (bars)  | | New ███████████ | +----------------------------+
-|                  | | Qual ████████   | | Recent activity            |
-|                  | | Prop █████      | | Moved Website rebuild to.. |
-+------------------+ +-----------------+ +----------------------------+
+Dashboard  Good morning. Here's where sales stand.          [3m][6m][12m][This year]
++----------------------------------------------------+ +------------------------+
+| Revenue won, last 12 months                        | | Follow-ups             |
+| $365,500                                    $80k   | |  3 overdue, 8 upcoming |
+| 14 deals won, 7 lost                               | | [ ] Send revised quote |
+|      solid Sea Green area to the panel's edges     | |     [7 days late] Deal |
+| Jan  Feb  Mar ...                            Dec   | | [ ] Prep demo          |
++----------------------------------------------------+ |     Today  Deal        |
+| Open pipeline  Expected  [ New | Qual | Prop | Neg ] | |     4 more upcoming    |
+| $844,500       $345,425  (blocks sized by value)   | +------------------------+
++----------------------------------------------------+ | Recent activity        |
+| Deals won and lost        | Sales funnel           | | (o) Call with Priya .. |
+| (bars, 12 months)         | (top-down, values)     | | (>) Moved from ...     |
++---------------------------+------------------------+ +------------------------+
 ```
 
-- **Line chart:** a 2px Midnight line over a solid Sea Green area. The current month's segment is dashed, so an unfinished month doesn't look like a fall. Hovering shows the month and the amount.
+- **Layout:** the right column is 372px wide and the left takes the rest, with 12px gaps. The range control sits at the right of the page heading.
+- **Revenue panel:**
+  - A 52px figure at the top left on a white backing, so grid lines never run through it. Above it, the label names the range, as in "Revenue won, last 12 months". Below it, deals won and lost.
+  - Under it, a 2px Midnight line over a solid Sea Green area that runs to the panel's left, right and bottom edges.
+  - The money axis sits inside the panel on the right, and the month labels sit on the fill. Both are in ink, because muted ink is too faint on Sea Green.
+- **Pipeline strip:** open pipeline and expected revenue, then the stage band, 76px tall, with 2px gaps. Each block keeps a minimum width of 96px, so its label fits. New's block uses `--info-chip`, so its small white text passes contrast. Negotiation's text is Sea Mist, and the others are ink.
+- **Bottom row:** the bar chart and the funnel, side by side at equal width.
+- **Follow-ups:** each item shows its checkbox, what it's about, then a second line with its date and the record it's on. Overdue ones carry a Raspberry chip, "7 days late". The heading counts overdue and upcoming items, and a line at the foot counts the ones not shown.
+- **Recent activity:** a round type icon, the description, then the record link and the time on a second line.
+- **Line chart:** the current month's segment is dashed and labelled "so far", so an unfinished month doesn't look like a fall. Hovering shows the month and the amount.
 - **Bar chart:** Won bars in Sea Green and Lost bars in neutral grey, with 4px rounded tops. The current month is a lighter tint labelled "so far".
 - **Funnel:** segments in stage colors that narrow from New to Won, with 2px gaps. The stage name and value sit to the right in ink, so there's no small text on the fills. The share carried forward from the stage above sits in a pale pill between segments.
 - **All charts:** one axis each, pale horizontal grid lines only, text in ink, and a hover tooltip.
-- **Follow-ups:** an overdue date reads "2 days late" in `--alert-chip`. The Follow-ups and Recent activity panels each scroll on their own.
+- **Scrolling:** the Follow-ups and Recent activity panels each scroll on their own.
 
 ### D4.2 Tables
 
@@ -392,15 +406,37 @@ Good morning. Here's where sales stand.            [3m][6m][12m][This year]
 
 ### D4.4 Pipeline
 
-- **Board header:** the open count, total value and expected revenue. It stays in place while the board scrolls.
+The board is from mockup 2, "Work first", with mockup 3's roomier cards and its summary strip.
+
+- **Summary strip:** a white panel under the page title, the same as the dashboard's pipeline strip. It holds:
+  - open pipeline and the number of open deals;
+  - expected revenue and the number of late deals;
+  - the stage band.
+
+  It stays in place while the board scrolls.
 - **Columns:**
-  - The open columns are about 280px wide, and Won and Lost about 200px. On a laptop the board scrolls sideways.
-  - Each column header has the stage color dot, name, count, total value, expected revenue for open stages, and a "+" to add a deal. Headers stay in place while each column's cards scroll.
-- **Cards:**
-  - White, leading with the value, then the deal name, organization, main contact's initials, probability and close date. Compact Won and Lost cards show only the name and value.
+  - The four open columns share the width equally, at least 190px each. Won and Lost are 150px each. All six fit at 1440px, and the board scrolls sideways only when the window is too narrow.
+  - Each column is headed by a solid block in its stage color, with 12px corners. It holds the stage name and count, a "+" to add a deal, the total value, and the expected revenue (or "Last 30 days" on Won and Lost).
+  - Header blocks stay in place while each column's cards scroll.
+
+| Header block | Fill | Text |
+|---|---|---|
+| New | `--info-chip` `#107FA4` | White |
+| Qualified | Marigold | Midnight |
+| Proposal | Coral | Midnight |
+| Negotiation | Midnight | Sea Mist |
+| Won | Sea Green | Midnight |
+| Lost | Neutral `#CDD8DB` | Midnight |
+
+- **Cards:** white, 10px corners, 12px by 14px padding, 8px apart.
+  - The value comes first, at 19px, with the Late chip at its right when the deal is late.
+  - Then the deal name in semibold, and the organization in muted text.
+  - Then, after a small gap, the main contact's name, or "No main contact".
+  - At the foot, the probability on the left and the close date on the right, in JetBrains Mono. A late close date shows in `--alert-chip`.
   - Text that doesn't fit is cut off with an ellipsis, with the full text in the browser's own tooltip.
-  - A late card has a Late chip and the pale Raspberry tint.
-- **Dragging:** a dragged card lifts with a soft shadow, and the other cards slide apart around a pale slot where it will land.
+  - A late card has the pale Raspberry tint.
+- **Won and Lost cards** are compact: just the value and the name.
+- **Dragging:** the dragged card lifts with a soft shadow and a slight tilt. The other cards slide apart around a pale slot where it will land.
 
 ### D4.5 Forms and dialogs
 
@@ -501,7 +537,7 @@ backend/accountable/
     schemas.py                    Pydantic request and reply models
     rules.py                      stages, usual probabilities, late, the stage-change function, expected revenue
     timeline.py                   merged timelines for deals, contacts and organizations
-    dashboard.py                  tiles, monthly series, funnel, follow-ups, recent activity
+    dashboard.py                  headline figures, monthly series, funnel, follow-ups, recent activity
     sample_data.py                sample records, dated from a given day
     routers/
       meta.py, organizations.py, contacts.py, deals.py, activities.py
@@ -637,7 +673,7 @@ STATUS.md holds the run instructions for someone non-technical:
 **Agent browser run (criterion 9):**
 
 - The agent uses every section and action in Chrome, at 1440 by 900 and 1280 by 720, including an emptied database, a restart and a start with the network off.
-- It checks each screen by eye against D2 to D4, saves screenshots to `docs/screenshots/` and fixes what it finds.
+- It checks each screen by eye against D2 to D4 and the chosen design (D13), saves screenshots to `docs/screenshots/` and fixes what it finds.
 - Then it hands over to the owner, who has the final say.
 
 ## D11. Build order
@@ -661,3 +697,17 @@ STATUS.md holds the run instructions for someone non-technical:
 - The API accepts only JSON request bodies.
 - Website links must be `http` or `https`, so a saved value can't run a script when clicked.
 - `data/*.db` is gitignored.
+
+## D13. Chosen design
+
+The owner compared three mockups in `docs/mockups/` and chose:
+
+- **The dashboard from mockup 3, "Big picture":** the large revenue figure over a full-width Sea Green chart, the pipeline strip with its stage band, and Follow-ups and Recent activity on the right.
+- **The pipeline board from mockup 2, "Work first":** solid stage-color header blocks, and a lifted card with a slot while dragging.
+- **Mockup 3's cards and summary strip on that board,** because mockup 2's cards felt crowded.
+
+[`mockups/4-chosen-design.html`](mockups/4-chosen-design.html) brings these together, with `4-chosen-design-dashboard.png` and `4-chosen-design-pipeline.png` beside it.
+
+- Build to it, and compare the finished app with it in the agent browser run.
+- Mockups 1 to 3 stay in the folder as a record of the options. They aren't a reference for the build.
+- The figures in the mockups come from `docs/mockups/shared.js` and are examples. The app's sample data follows R9.2.

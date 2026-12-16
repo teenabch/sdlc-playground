@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable mockup 2: Work first</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Mockup 2, Work first: what needs doing leads. Follow-ups, late deals and recent activity take the
+     wide left column, and the figures and charts sit to the right, more compact. On the pipeline,
+     each column is headed by a solid block in its stage color, and one card is shown mid-drag. */
+
+  .summary { font: 400 22px/30px var(--serif); margin-left: 4px; }
+  .summary b { font-weight: 400; font-family: var(--mono); font-size: 20px; }
+  .page-head .segmented { margin-left: auto; }
+
+  .dash { flex: 1; min-height: 0; display: grid; grid-template-columns: 560px 1fr; gap: 12px; }
+  .left, .right { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+
+  .todo { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .todo-groups { display: grid; grid-template-columns: 1fr; gap: 2px; }
+  .group-title { display: flex; align-items: center; gap: 8px; font: 600 13px/18px var(--sans); margin: 12px 0 6px; }
+  .group-title:first-child { margin-top: 2px; }
+  .group-title .count { font: 500 12px/16px var(--mono); color: var(--ink-muted); }
+  .fu { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: center; padding: 9px 12px; border-radius: 10px; background: var(--bg); margin-bottom: 6px; }
+  .fu .what { min-width: 0; }
+  .fu .txt { font-weight: 500; }
+  .fu .on { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+  .fu .right-side { display: flex; align-items: center; gap: 10px; }
+  .fu .due { font: 400 12px/18px var(--mono); color: var(--ink-muted); }
+  .fu.overdue { background: var(--late-tint); }
+  .more { font-size: 12px; color: var(--ink-muted); padding: 2px 12px; }
+
+  .late-list { flex: none; }
+  .late-row { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 8px 0; }
+  .late-row + .late-row { box-shadow: none; }
+  .late-row .nm { font-weight: 600; }
+  .late-row .org { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+  .late-row .val { font: 500 14px/20px var(--mono); }
+  .late-row .date { font: 600 12px/18px var(--mono); color: var(--alert-chip); }
+
+  .recent { flex: none; }
+  .act { display: flex; gap: 10px; align-items: center; padding: 5px 0; }
+  .act .txt { flex: 1; min-width: 0; font-size: 13px; }
+  .act .when { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: none; }
+  .tile { padding: 12px 14px; }
+  .tile-label { font: 600 12px/16px var(--sans); color: var(--ink-muted); }
+  .tile-row { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+  .tile-figure { font: 500 21px/30px var(--mono); }
+  .tile-sub { font-size: 12px; color: var(--ink-muted); }
+  .tile-bar { height: 6px; margin-top: 8px; }
+  .chart-panel { display: flex; flex-direction: column; padding: 14px 18px; }
+  .chart-panel .chart { flex: 1; min-height: 0; }
+  .line-panel { flex: 0.85; }
+  .pair { flex: 1.15; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 12px; min-height: 0; }
+
+  /* Pipeline */
+  .page-head .totals { display: flex; gap: 24px; margin-left: 20px; font-size: 13px; color: var(--ink-muted); }
+  .page-head .totals b { font: 500 18px/24px var(--mono); color: var(--ink); margin-left: 6px; }
+  .page-head .btn { margin-left: auto; }
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 156px 156px; gap: 10px; position: relative; }
+  .col { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
+  .col-block { border-radius: 12px; padding: 12px 14px; }
+  .col-block .row1 { display: flex; align-items: center; gap: 8px; font: 600 14px/20px var(--sans); }
+  .col-block .row1 .n { font: 500 12px/18px var(--mono); opacity: 0.85; }
+  .col-block .row1 .add { margin-left: auto; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: rgb(255 255 255 / 22%); }
+  .col-block .row1 .add svg { width: 14px; height: 14px; }
+  .col-block .val { font: 500 18px/24px var(--mono); margin-top: 6px; }
+  .col-block .exp { font: 400 12px/16px var(--mono); opacity: 0.9; }
+  .cards { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+  .card { background: var(--panel); border-radius: var(--r-card); padding: 10px 12px; }
+  .card.late { background: var(--late-tint); }
+  .card .l1 { display: flex; align-items: center; gap: 6px; }
+  .card .nm { font-weight: 600; flex: 1; min-width: 0; }
+  .card .chip { height: 18px; font-size: 11px; padding: 0 7px; }
+  .card .org { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+  .card .l3 { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+  .card .val { font: 500 14px/20px var(--mono); }
+  .card .meta { margin-left: auto; font: 400 12px/16px var(--mono); color: var(--ink-muted); }
+  .card .meta.late { color: var(--alert-chip); font-weight: 600; }
+  .card.compact { padding: 8px 10px; }
+  .card.compact .nm { font-size: 13px; line-height: 18px; }
+  .card.compact .val { font-size: 13px; line-height: 18px; }
+  .slot { height: 76px; border-radius: var(--r-card); background: rgb(7 59 76 / 7%); flex: none; }
+  .card.dragging {
+    position: absolute; width: 230px; z-index: 5;
+    transform: rotate(-2deg);
+    box-shadow: 0 14px 30px rgb(7 59 76 / 22%), 0 2px 6px rgb(7 59 76 / 12%);
+  }
+  .drag-note { position: absolute; z-index: 6; font-size: 12px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<section class="screen" id="dashboard"></section>
+<section class="screen" id="pipeline"></section>
+<script src="shared.js"></script>
+<script>
+  const fu = (f) => `
+    <div class="fu ${f.group}">${tick()}
+      <div class="what"><div class="txt ellipsis">${f.text}</div><div class="on ellipsis">${f.on}</div></div>
+      <div class="right-side">${f.group === "overdue" ? `<span class="chip overdue">${dueText(f)}</span>` : `<span class="due">${dueText(f)}</span>`}</div>
+    </div>`;
+  const grp = (title, key, show = 9) => {
+    const items = FOLLOW_UPS.filter((f) => f.group === key);
+    const more = items.length - show;
+    return `<div class="group-title">${title}<span class="count">${items.length}</span></div>${items.slice(0, show).map(fu).join("")}` +
+      (more > 0 ? `<div class="more">${more} more in the next 14 days</div>` : "");
+  };
+
+  document.getElementById("dashboard").innerHTML = shell("dashboard", `
+    <div class="page-head">
+      <h1 class="page-title">Dashboard</h1>
+      <span class="summary"><b>${OVERDUE.length}</b> follow-ups overdue and <b>${LATE_DEALS.length}</b> deals running late.</span>
+      <div class="segmented"><span>3 months</span><span>6 months</span><span class="on">12 months</span><span>This year</span></div>
+    </div>
+    <div class="dash">
+      <div class="left">
+        <div class="panel todo">
+          <div class="panel-head"><h2 class="panel-title">Follow-ups</h2><span class="aside">${FOLLOW_UPS.length + FOLLOW_UPS_LATER} not done</span></div>
+          ${grp("Overdue", "overdue")}
+          ${grp("Today", "today")}
+          ${grp("Next 14 days", "soon", 1)}
+        </div>
+        <div class="panel late-list">
+          <div class="panel-head"><h2 class="panel-title">Running late</h2><span class="aside">Open after their close date</span></div>
+          ${LATE_DEALS.map((d) => `
+            <div class="late-row">
+              <div style="min-width:0"><div class="nm ellipsis">${d.name}</div><div class="org">${d.org}, ${STAGE[d.stage].name}</div></div>
+              <span class="val">${money(d.value)}</span>
+              <span class="date">${dateShort(d.close)}</span>
+            </div>`).join("")}
+        </div>
+      </div>
+      <div class="right">
+        <div class="tiles">
+          <div class="panel tile"><div class="tile-label">Revenue won</div><div class="tile-row"><span class="tile-figure">${money(REVENUE_WON_TOTAL)}</span></div><div class="tile-sub">Last 12 months</div></div>
+          <div class="panel tile"><div class="tile-label">Deals won</div><div class="tile-row"><span class="tile-figure">${DEALS_WON_TOTAL}</span></div><div class="tile-sub">${DEALS_LOST.reduce((a, b) => a + b)} lost</div></div>
+          <div class="panel tile"><div class="tile-label">Open pipeline</div><div class="tile-row"><span class="tile-figure">${money(OPEN_TOTAL)}</span></div><div class="tile-bar" data-chart="pipeline"></div></div>
+          <div class="panel tile"><div class="tile-label">Expected</div><div class="tile-row"><span class="tile-figure">${money(OPEN_EXPECTED)}</span></div><div class="tile-sub">${Math.round((OPEN_EXPECTED / OPEN_TOTAL) * 100)}% of open</div></div>
+        </div>
+        <div class="panel chart-panel line-panel">
+          <div class="panel-head"><h2 class="panel-title">Revenue won by month</h2><span class="aside">December so far: ${money(REVENUE_WON[11])}</span></div>
+          <div class="chart" data-chart="line" data-opts='{"soFarLabel":false}'></div>
+        </div>
+        <div class="pair">
+          <div class="panel chart-panel">
+            <div class="panel-head"><h2 class="panel-title">Won and lost</h2></div>
+            <div class="chart" data-chart="bars"></div>
+          </div>
+          <div class="panel chart-panel">
+            <div class="panel-head"><h2 class="panel-title">Sales funnel</h2></div>
+            <div class="chart" data-chart="funnel" data-opts='{"labelW":120}'></div>
+          </div>
+        </div>
+        <div class="panel recent">
+          <div class="panel-head"><h2 class="panel-title">Recent activity</h2></div>
+          ${RECENT.slice(0, 3).map((a) => `<div class="act">${typeIcon(a.type)}<span class="txt ellipsis">${a.text}, <a class="link">${a.on}</a></span><span class="when">${agoText(a.ago, a.time)}</span></div>`).join("")}
+        </div>
+      </div>
+    </div>`);
+
+  // Header blocks: solid stage color, with text that passes contrast on it (D2.2)
+  const HEAD = {
+    new: ["#107FA4", "#FFFFFF"], qualified: ["#FFC145", "#073B4C"], proposal: ["#F78C6B", "#073B4C"],
+    negotiation: ["#073B4C", "#CDD8DB"], won: ["#06D6A0", "#073B4C"], lost: ["#CDD8DB", "#073B4C"],
+  };
+  const DRAGGED = "Booking engine";
+  const card = (d) => `
+    <div class="card ${d.late ? "late" : ""}">
+      <div class="l1"><span class="nm ellipsis">${d.name}</span>${d.late ? '<span class="chip late">Late</span>' : ""}</div>
+      <div class="org ellipsis">${d.org}${d.contact ? `, ${d.contact}` : ", no main contact"}</div>
+      <div class="l3"><span class="val">${money(d.value)}</span><span class="meta ${d.late ? "late" : ""}">${d.probability}%  ${dateShort(d.close)}</span></div>
+    </div>`;
+  const compact = (d) => `<div class="card compact"><div class="nm ellipsis">${d.name}</div><div class="val">${money(d.value)}</div></div>`;
+  const column = (s) => {
+    const t = stageTotals(s.key);
+    const [bg, fg] = HEAD[s.key];
+    let ds = DEALS.filter((d) => d.stage === s.key && d.name !== DRAGGED);
+    let cards = ds.map(s.open ? card : compact);
+    if (s.key === "negotiation") cards.splice(1, 0, '<div class="slot"></div>');
+    return `<div class="col">
+      <div class="col-block" style="background:${bg};color:${fg}">
+        <div class="row1">${s.name}<span class="n">${t.count}</span><span class="add" style="color:${fg}">${icon("plus")}</span></div>
+        <div class="val">${money(t.value)}</div>
+        <div class="exp">${s.open ? `${money(t.expected)} expected` : "Last 30 days"}</div>
+      </div>
+      <div class="cards">${cards.join("")}</div>
+    </div>`;
+  };
+  const dragged = DEALS.find((d) => d.name === DRAGGED);
+
+  document.getElementById("pipeline").innerHTML = shell("pipeline", `
+    <div class="page-head">
+      <h1 class="page-title">Pipeline</h1>
+      <div class="totals"><span>Open deals<b>${OPEN_DEALS.length}</b></span><span>Open pipeline<b>${money(OPEN_TOTAL)}</b></span><span>Expected revenue<b>${money(OPEN_EXPECTED)}</b></span></div>
+      <button class="btn">${icon("plus")}Add deal</button>
+    </div>
+    <div class="board" id="board">${STAGES.map(column).join("")}</div>`);
+
+  document.fonts.ready.then(() => {
+    mountCharts();
+    // Place the dragged card over the slot in Negotiation, a little up and to the left, as if mid-drop.
+    const slot = document.querySelector("#pipeline .slot");
+    const board = document.getElementById("board");
+    const b = board.getBoundingClientRect(), s = slot.getBoundingClientRect();
+    const el = document.createElement("div");
+    el.innerHTML = card(dragged).replace('class="card ', 'class="card dragging ');
+    const c = el.firstElementChild;
+    c.style.left = `${s.left - b.left - 26}px`;
+    c.style.top = `${s.top - b.top - 14}px`;
+    c.style.width = `${s.width}px`;
+    board.appendChild(c);
+    document.body.dataset.ready = "1";
+  });
+</script>
+</body>
+</html>

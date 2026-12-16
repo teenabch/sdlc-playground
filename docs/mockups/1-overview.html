@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable mockup 1: Overview</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Mockup 1, Overview: the spec's D4.1 layout taken literally. Tiles across the top, the revenue
+     line as the main chart, bars and funnel below, and the to-do column on the right. */
+
+  .greeting { font: 400 22px/30px var(--serif); color: var(--ink); margin-left: 4px; }
+  .page-head .segmented { margin-left: auto; }
+
+  .dash {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    grid-template-rows: 112px 1fr 268px;
+    gap: 12px;
+  }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tile { padding: 16px 18px; display: flex; flex-direction: column; }
+  .tile-label { font: 600 13px/18px var(--sans); color: var(--ink-muted); }
+  .tile-figure { font: 500 28px/36px var(--mono); margin-top: 6px; }
+  .tile-sub { font-size: 13px; color: var(--ink-muted); margin-top: auto; }
+  .tile-bar { height: 8px; margin-top: auto; }
+
+  .chart-panel { display: flex; flex-direction: column; }
+  .chart-panel .chart { flex: 1; min-height: 0; }
+  .bottom { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-muted); margin-left: auto; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+  .side { grid-column: 2; grid-row: 1 / 4; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .followups { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .recent { flex: none; overflow: hidden; }
+  .group-title { display: flex; align-items: center; gap: 8px; font: 600 12px/16px var(--sans); color: var(--ink-muted); margin: 10px 0 4px; }
+  .group-title .count { font-family: var(--mono); }
+  .fu { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; }
+  .fu-body { flex: 1; min-width: 0; }
+  .fu-text { font-weight: 500; }
+  .fu-on { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+  .fu-due { font: 400 12px/20px var(--mono); color: var(--ink-muted); white-space: nowrap; }
+  .fu-due.late { color: var(--alert-chip); font-weight: 600; }
+  .later { font-size: 12px; color: var(--ink-muted); padding: 2px 0 0 28px; }
+  .act { display: flex; gap: 10px; padding: 6px 0; align-items: flex-start; }
+  .act-body { min-width: 0; flex: 1; }
+  .act-text { font-size: 13px; line-height: 18px; }
+  .act-meta { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+
+  /* Pipeline */
+  .board-totals { display: flex; gap: 28px; margin-left: 24px; }
+  .board-totals div { display: flex; flex-direction: column; }
+  .board-totals .lbl { font: 600 12px/16px var(--sans); color: var(--ink-muted); }
+  .board-totals .val { font: 500 20px/26px var(--mono); }
+  .page-head .btn { margin-left: auto; }
+
+  .board {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 164px 164px;
+    gap: 12px;
+  }
+  .col { display: flex; flex-direction: column; min-height: 0; }
+  .col-head { padding: 4px 4px 10px; }
+  .col-name { display: flex; align-items: center; gap: 8px; font: 600 14px/20px var(--sans); }
+  .col-name .n { font: 500 12px/18px var(--mono); color: var(--ink-muted); }
+  .col-name .add { margin-left: auto; width: 24px; height: 24px; border-radius: 6px; background: var(--panel); display: grid; place-items: center; }
+  .col-name .add svg { width: 14px; height: 14px; }
+  .col-figs { display: flex; gap: 10px; margin-top: 4px; font: 500 13px/18px var(--mono); }
+  .col-figs .exp { color: var(--ink-muted); font-weight: 400; }
+  .col-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .cards { display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding-bottom: 8px; }
+  .card { background: var(--panel); border-radius: var(--r-card); padding: 12px 12px 10px; }
+  .card.late { background: var(--late-tint); }
+  .card-top { display: flex; align-items: center; gap: 8px; }
+  .card-value { font: 500 16px/24px var(--mono); }
+  .card-top .chip { margin-left: auto; height: 20px; font-size: 11px; padding: 0 8px; }
+  .card-name { font-weight: 600; margin-top: 2px; }
+  .card-org { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .card-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; font: 400 12px/18px var(--mono); color: var(--ink-muted); }
+  .avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--bg); color: var(--ink); display: grid; place-items: center; font: 600 10px/1 var(--sans); }
+  .avatar.none { color: var(--ink-muted); }
+  .card-foot .date { margin-left: auto; }
+  .card-foot .date.late { color: var(--alert-chip); font-weight: 600; }
+  .card.compact { padding: 9px 11px; }
+  .card.compact .card-name { margin: 0; font-size: 13px; line-height: 18px; }
+  .card.compact .card-value { font-size: 13px; line-height: 18px; }
+</style>
+</head>
+<body>
+<section class="screen" id="dashboard"></section>
+<section class="screen" id="pipeline"></section>
+<script src="shared.js"></script>
+<script>
+  const fuItem = (f) => `
+    <div class="fu">${tick()}
+      <div class="fu-body"><div class="fu-text ellipsis">${f.text}</div><div class="fu-on ellipsis">${f.on}</div></div>
+      <div class="fu-due ${f.group === "overdue" ? "late" : ""}">${dueText(f)}</div>
+    </div>`;
+  const group = (title, key, show = 9) => {
+    const items = FOLLOW_UPS.filter((f) => f.group === key);
+    const more = items.length - show;
+    return `<div class="group-title">${title} <span class="count">${items.length}</span></div>${items.slice(0, show).map(fuItem).join("")}` +
+      (more > 0 ? `<div class="later">${more} more in the next 14 days</div>` : "");
+  };
+
+  document.getElementById("dashboard").innerHTML = shell("dashboard", `
+    <div class="page-head">
+      <h1 class="page-title">Dashboard</h1>
+      <span class="greeting">Good morning. Here's where sales stand.</span>
+      <div class="segmented"><span>3 months</span><span>6 months</span><span class="on">12 months</span><span>This year</span></div>
+    </div>
+    <div class="dash">
+      <div class="tiles">
+        <div class="panel tile"><div class="tile-label">Revenue won</div><div class="tile-figure">${money(REVENUE_WON_TOTAL)}</div><div class="tile-sub">Last 12 months</div></div>
+        <div class="panel tile"><div class="tile-label">Deals won</div><div class="tile-figure">${DEALS_WON_TOTAL}</div><div class="tile-sub">${DEALS_LOST.reduce((a, b) => a + b)} lost</div></div>
+        <div class="panel tile"><div class="tile-label">Open pipeline</div><div class="tile-figure">${money(OPEN_TOTAL)}</div><div class="tile-bar" data-chart="pipeline"></div></div>
+        <div class="panel tile"><div class="tile-label">Expected revenue</div><div class="tile-figure">${money(OPEN_EXPECTED)}</div><div class="tile-sub">${Math.round((OPEN_EXPECTED / OPEN_TOTAL) * 100)}% of the open pipeline</div></div>
+      </div>
+      <div class="panel chart-panel">
+        <div class="panel-head"><h2 class="panel-title">Revenue won by month</h2><span class="aside">Dashed: December so far</span></div>
+        <div class="chart" data-chart="line"></div>
+      </div>
+      <div class="bottom">
+        <div class="panel chart-panel">
+          <div class="panel-head"><h2 class="panel-title">Deals won and lost</h2>
+            <div class="legend"><span><i class="dot" style="background:#06D6A0"></i>Won</span><span><i class="dot" style="background:#CDD8DB"></i>Lost</span></div></div>
+          <div class="chart" data-chart="bars"></div>
+        </div>
+        <div class="panel chart-panel">
+          <div class="panel-head"><h2 class="panel-title">Sales funnel</h2><span class="aside">Deals created in the last 12 months</span></div>
+          <div class="chart" data-chart="funnel"></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="panel followups">
+          <div class="panel-head"><h2 class="panel-title">Follow-ups</h2><span class="aside">${OVERDUE.length} overdue</span></div>
+          ${group("Overdue", "overdue")}
+          ${group("Due today", "today")}
+          ${group("Next 14 days", "soon", 2)}
+        </div>
+        <div class="panel recent">
+          <div class="panel-head"><h2 class="panel-title">Recent activity</h2></div>
+          ${RECENT.slice(0, 5).map((a) => `
+            <div class="act">${typeIcon(a.type)}
+              <div class="act-body"><div class="act-text ellipsis">${a.text}</div>
+              <div class="act-meta ellipsis"><a class="link">${a.on}</a> · ${agoText(a.ago, a.time)}</div></div>
+            </div>`).join("")}
+        </div>
+      </div>
+    </div>`);
+
+  const card = (d) => `
+    <div class="card ${d.late ? "late" : ""}">
+      <div class="card-top"><span class="card-value">${money(d.value)}</span>${d.late ? '<span class="chip late">Late</span>' : ""}</div>
+      <div class="card-name ellipsis">${d.name}</div>
+      <div class="card-org ellipsis">${d.org}</div>
+      <div class="card-foot">
+        <span class="avatar ${d.contact ? "" : "none"}" title="${d.contact ?? "No main contact"}">${d.contact ? initials(d.contact) : "–"}</span>
+        <span>${d.probability}%</span>
+        <span class="date ${d.late ? "late" : ""}">${dateShort(d.close)}</span>
+      </div>
+    </div>`;
+  const compact = (d) => `<div class="card compact"><div class="card-value">${money(d.value)}</div><div class="card-name ellipsis">${d.name}</div></div>`;
+  const column = (s) => {
+    const t = stageTotals(s.key);
+    const ds = DEALS.filter((d) => d.stage === s.key);
+    return `<div class="col">
+      <div class="col-head">
+        <div class="col-name"><span class="dot" style="background:${s.color}"></span>${s.name}<span class="n">${t.count}</span><span class="add">${icon("plus")}</span></div>
+        <div class="col-figs"><span>${money(t.value)}</span>${s.open ? `<span class="exp">${money(t.expected)} exp.</span>` : ""}</div>
+        ${s.open ? "" : '<div class="col-sub">Last 30 days</div>'}
+      </div>
+      <div class="cards">${ds.map(s.open ? card : compact).join("")}</div>
+    </div>`;
+  };
+
+  document.getElementById("pipeline").innerHTML = shell("pipeline", `
+    <div class="page-head">
+      <h1 class="page-title">Pipeline</h1>
+      <div class="board-totals">
+        <div><span class="lbl">Open deals</span><span class="val">${OPEN_DEALS.length}</span></div>
+        <div><span class="lbl">Open pipeline</span><span class="val">${money(OPEN_TOTAL)}</span></div>
+        <div><span class="lbl">Expected revenue</span><span class="val">${money(OPEN_EXPECTED)}</span></div>
+      </div>
+      <button class="btn">${icon("plus")}Add deal</button>
+    </div>
+    <div class="board">${STAGES.map(column).join("")}</div>`);
+
+  document.fonts.ready.then(() => { mountCharts(); document.body.dataset.ready = "1"; });
+</script>
+</body>
+</html>

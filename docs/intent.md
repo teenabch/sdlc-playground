@@ -51,7 +51,7 @@ When adding a record, its name is required, and so are an organization, a stage,
 
 ### Sample data
 
-Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue. Roughly 12 organizations, 40 contacts, 30 deals and 80 activities, spread over the past 12 months. Dates are set relative to the day the data is seeded, so it always looks current.
+Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue. Roughly 16 organizations, 50 contacts, 60 deals and 150 activities, spread over the past 12 months, with at least one deal won in every month. Dates are set relative to the day the data is seeded, so it always looks current.
 
 ### Look and feel
 
