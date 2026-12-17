@@ -2,25 +2,26 @@
 
 ## Where it stands
 
-The MVP is built. All 12 phases of [`docs/plan.md`](plan.md) are done, and it's with the owner to check. It has been run only on Linux (WSL), in Chrome: a first run on a Mac or on Windows hasn't been tried yet.
+The MVP is built. All 12 phases of [`docs/changes/mvp/plan.md`](changes/mvp/plan.md) are done, and it's with the owner to check. It has been run only on Linux (WSL), in Chrome: a first run on a Mac or on Windows hasn't been tried yet.
 
 ## Done
 
-- `2026-12-16` The MVP is in planning. [`docs/intent.md`](intent.md) has been updated from the plan stage interview. No code has been written yet.
+- `2026-12-16` The MVP is in planning. [`docs/changes/mvp/intent.md`](changes/mvp/intent.md) has been updated from the plan stage interview. No code has been written yet.
 - `2026-12-16` [`docs/spec.md`](spec.md) has the MVP's requirements and design
 - `2026-12-16` [`docs/TECH_STACK.md`](TECH_STACK.md) now lists `npm run empty`, and says both data commands ask first.
 - `2026-12-16` [`docs/mockups/`](mockups/) has three dashboard and pipeline mockups, each with screenshots, for choosing a design.
 - `2026-12-16` The design is chosen: [`docs/mockups/4-chosen-design.html`](mockups/4-chosen-design.html), recorded in D13 of [`docs/spec.md`](spec.md).
-- `2026-12-16` Sample data raised to about 60 deals, with a win in every month, in [`docs/intent.md`](intent.md) and R9.2 of [`docs/spec.md`](spec.md).
-- `2026-12-16` [`docs/plan.md`](plan.md) has the build plan: files, 12 phases, risks, and the tests that prove it, merged with the better parts of a second plan. No code has been written yet.
-- `2026-12-16` [`docs/spec.md`](spec.md) has the nine corrections that writing the plan turned up, listed in [`docs/plan.md`](plan.md).
-- `2026-12-16` The MVP is built, in the 12 phases of [`docs/plan.md`](plan.md). `npm run dev` sets itself up, creates a database with sample data, and starts the app at http://localhost:5173; `npm run seed` and `npm run empty` ask first. It has the Organizations, Contacts and Deals tables with search, sort and paging; record pages with merged timelines, activities and follow-ups; the pipeline board, dragged by mouse or keyboard under the R5.2 stage rules; the dashboard with revenue won, the pipeline, deals won and lost, the funnel, follow-ups and recent activity; and global search from the top bar. Everything runs on this computer, works offline once set up, and the dashboard fits one screen at 1440 by 900 and 1280 by 720. `npm test` passes in full from a clean copy (vitest 159, pytest 349, Playwright 112), including the stress checks at 500 deals, without touching `data/accountable.db`. Screenshots from the final browser run are in [`docs/screenshots/`](screenshots/).
+- `2026-12-16` Sample data raised to about 60 deals, with a win in every month, in [`docs/changes/mvp/intent.md`](changes/mvp/intent.md) and R9.2 of [`docs/spec.md`](spec.md).
+- `2026-12-16` [`docs/changes/mvp/plan.md`](changes/mvp/plan.md) has the build plan: files, 12 phases, risks, and the tests that prove it, merged with the better parts of a second plan. No code has been written yet.
+- `2026-12-16` [`docs/spec.md`](spec.md) has the nine corrections that writing the plan turned up, listed in [`docs/changes/mvp/plan.md`](changes/mvp/plan.md).
+- `2026-12-16` The MVP is built, in the 12 phases of [`docs/changes/mvp/plan.md`](changes/mvp/plan.md). `npm run dev` sets itself up, creates a database with sample data, and starts the app at http://localhost:5173; `npm run seed` and `npm run empty` ask first. It has the Organizations, Contacts and Deals tables with search, sort and paging; record pages with merged timelines, activities and follow-ups; the pipeline board, dragged by mouse or keyboard under the R5.2 stage rules; the dashboard with revenue won, the pipeline, deals won and lost, the funnel, follow-ups and recent activity; and global search from the top bar. Everything runs on this computer, works offline once set up, and the dashboard fits one screen at 1440 by 900 and 1280 by 720. `npm test` passes in full from a clean copy (vitest 159, pytest 349, Playwright 112), including the stress checks at 500 deals, without touching `data/accountable.db`. Screenshots from the final browser run are in [`docs/screenshots/`](screenshots/).
 - `2026-12-17` Fixes from the review against [`docs/REVIEW.md`](REVIEW.md). A table's page in the address can no longer point past the last page: deleting the only row on the last page used to leave a blank table with no page buttons. Also, editing an activity keeps the seconds of its time, and in the deal form, picking Won or Lost and then an open stage before saving brings back the close date from before. Two backend tidy-ups: the timeline paging parameters are defined once, and the pipeline route names the stages its Won and Lost columns hold. `npm test` passes (vitest 161, pytest 349, Playwright 112).
 - `2026-12-17` Nits from the second review. Editing an activity without changing its time now leaves the time out of the save, so it's kept exactly, to the fraction of a second. The tables' page count and search share one matching function. The timeline paging parameters live with the routes in `routers/deals.py`, so `timeline.py` no longer imports FastAPI. `npm test` passes in full (pytest 349, Playwright 112).
+- `2026-12-17` The docs are reorganized for future changes. [`docs/spec.md`](spec.md) now describes the whole product as it stands, including the problem it solves, and is the first thing to read. The MVP's intent and plan moved to [`docs/changes/mvp/`](changes/mvp/); each change gets a folder named after its branch. [`docs/REVIEW.md`](REVIEW.md) flags code the spec doesn't describe. No code changed.
 
 ## Next
 
-- The owner checks the MVP against [`docs/intent.md`](intent.md), and hands it to a newcomer with no instructions (success criterion 8).
+- The owner checks the MVP against [`docs/changes/mvp/intent.md`](changes/mvp/intent.md), and hands it to a newcomer with no instructions (success criterion 8).
 - Try `npm run dev` on a Mac and on Windows. Only Linux has been tried.
 
 ## How to run

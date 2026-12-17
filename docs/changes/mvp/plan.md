@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan says how to build what [`spec.md`](spec.md) describes: which files, in what order, what could go wrong, and how we prove it works. R and D numbers refer to the spec.
+This plan says how to build what [`spec.md`](../../spec.md) describes: which files, in what order, what could go wrong, and how we prove it works. R and D numbers refer to the spec.
 
 The intent wins over the spec, and the spec wins over this plan. The [spec corrections](#spec-corrections) that writing this plan turned up are already made in the spec. If the build shows the spec is wrong somewhere else, fix the spec first, tell the owner, then change the code.
 

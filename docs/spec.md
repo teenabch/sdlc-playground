@@ -1,10 +1,30 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns [`intent.md`](intent.md) into requirements (Part 1) and a design (Part 2). If they disagree, the intent wins: fix the spec. The stack is in [`TECH_STACK.md`](TECH_STACK.md). The look comes from the `brand` skill (`.claude/skills/brand/SKILL.md`). The chosen design is [`mockups/4-chosen-design.html`](mockups/4-chosen-design.html), described in D13: build to it.
+This spec describes Accountable as it stands today: what it does (Part 1) and how it's built (Part 2). It is the reference for how the product behaves. When a change alters the product, the change updates this spec, so the spec always matches the code. The stack is in [`TECH_STACK.md`](TECH_STACK.md). The look comes from the `brand` skill (`.claude/skills/brand/SKILL.md`). The chosen design is [`mockups/4-chosen-design.html`](mockups/4-chosen-design.html), described in D13.
 
-## Concerns
+## The problem
 
-### Decided with the owner
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+## The product
+
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials well, and looks sharp, modern and professional.
+
+It has five sections: the Dashboard (the landing page), Organizations, Contacts, Deals and the Pipeline board. It keeps four kinds of record: organizations, contacts, deals and activities.
+
+## Who uses it
+
+- One salesperson, using Accountable on their own computer every day with their own real data. They start from the sample data to look around, then clear it and type in their own records.
+- The owner of the project, who has the final say on what it does and how it looks.
+- No other systems are involved.
+
+## Not in the product
+
+Sign-in, user accounts or several users; making it reachable from other computers; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; backups beyond copying the database file; form-validation rules beyond those in R1.3.
+
+## Decisions
+
+### Made with the owner
 
 1. **Six stages, five brand colors, and Raspberry is both the fifth series color and the alert color.** Raspberry is used only for alerts (late, overdue, delete). Won is Sea Green everywhere and Lost is a neutral grey. The four open stages are Cerulean, Marigold, Coral and Midnight (D2.3). This breaks the brand's Sea Green-first order so that Won always looks the same.
 2. **Some brand text pairings fail WCAG AA for small text.** White on Cerulean is 3.96:1 and white on Raspberry is 3.62:1, where 4.5:1 is needed. Small white text sits on `#107FA4` (4.57:1) and `#D23E62` (4.56:1), which look almost the same as the brand colors. The brand colors themselves are used for fills with no small white text on them.
@@ -13,28 +33,26 @@ This spec turns [`intent.md`](intent.md) into requirements (Part 1) and a design
 5. **The funnel needs a stage history.** Stage changes are stored (D5), and the funnel reads the furthest stage each deal reached (R6.6).
 6. **A reopened deal turns late at once.** Moving to Won or Lost sets the close date to today, and reopening keeps it. The Late badge prompts the user to set a new date.
 7. **A contact's timeline follows the deal's current main contact.** If a deal's main contact changes, its history moves to the new contact's timeline. The deal's own timeline is unaffected.
+8. **About 60 sample deals.** With 30, the monthly charts were sparse, with some months showing zero. The other records grow with it, and every month has a win (R9.2). The mockups still use smaller example figures.
 
 ### Worth knowing
 
-8. **"New database" means the file didn't exist.** An emptied database still exists, so it stays empty after a restart. A first start builds the database under a temporary name and renames it when it's done, so an interrupted start can't leave an empty database behind.
-9. **Migrations from the start.** Real data goes in from day one, so a schema change must never need a reset. Alembic migrations run by themselves when the backend starts.
-10. **No backups or export in the MVP.** Everything lives in `data/accountable.db`. Copying that file is the backup, and STATUS.md says so.
-11. **The fonts come from npm packages, not Google Fonts.** They're the same fonts, and this way they work offline.
-12. **Drag and drop uses `@dnd-kit/core` without `@dnd-kit/sortable`.** Another build of this app measured `sortable` at 241ms per drag step at 500 deals, because every card re-renders. `@dnd-kit/core` is stable and widely used, though its last release was in December 2024.
-13. **The end-to-end tests need Google Chrome installed.** `npm test` fails with a clear message if it's missing.
-14. **The sample data is about 60 deals, decided with the owner.** With 30, the monthly charts were sparse, with some months showing zero. The other records grow with it, and every month has a win (R9.2). The mockups still use the smaller example figures.
+9. **"New database" means the file didn't exist.** An emptied database still exists, so it stays empty after a restart. A first start builds the database under a temporary name and renames it when it's done, so an interrupted start can't leave an empty database behind.
+10. **Migrations from the start.** Real data goes in from day one, so a schema change must never need a reset. Alembic migrations run by themselves when the backend starts.
+11. **No backups or export.** Everything lives in `data/accountable.db`. Copying that file is the backup, and STATUS.md says so.
+12. **The fonts come from npm packages, not Google Fonts.** They're the same fonts, and this way they work offline.
+13. **Drag and drop uses `@dnd-kit/core` without `@dnd-kit/sortable`.** Another build of this app measured `sortable` at 241ms per drag step at 500 deals, because every card re-renders. `@dnd-kit/core` is stable and widely used, though its last release was in December 2024.
+14. **The end-to-end tests need Google Chrome installed.** `npm test` fails with a clear message if it's missing.
 
-### Calls made where the intent was silent
+### Smaller calls
 
-Say if you want any of these changed.
-
-- A deal's organization is required on create. On edit, it's required only if the deal already has one, so an edit for another reason never forces a choice. A contact's organization and a deal's main contact stay optional, as the intent says.
+- A deal's organization is required on create. On edit, it's required only if the deal already has one, so an edit for another reason never forces a choice. A contact's organization and a deal's main contact are optional, so a lead can be added before their company is known.
 - Probability is fixed at 100% on Won and 0% on Lost.
 - A Won or Lost deal's close date can't be in the future, or its revenue would fall outside the dashboard.
 - A deal added straight into Won or Lost gets today as its close date. At Won, its main contact becomes a customer. It gets no stage-change entry, because nothing moved.
 - Stage-change entries can't be edited or deleted. They go only when their deal is deleted.
 - An activity's contact or deal can't be changed once it's logged.
-- "Qualified" is both a contact status and a deal stage. They're separate fields, and only Won changes a contact's status.
+- "Qualified" is both a contact status and a deal stage. They're separate fields, and only Won changes a contact's status. A contact who becomes a customer doesn't change back by themselves, even if the deal is reopened.
 - "Today" is the computer's local date.
 - Values are whole US dollars, shown as `$12,500`.
 - The organization and contact pickers can add a missing record without leaving the form.
@@ -49,7 +67,7 @@ Say if you want any of these changed.
 
 # Part 1: Requirements
 
-The "Not in the MVP" list in `intent.md` applies throughout. Each requirement has an ID, so tests and STATUS.md can refer to it.
+Each requirement has an ID, so tests, plans and STATUS.md can refer to it.
 
 ## Terms
 
@@ -71,7 +89,7 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
 |---|---|---|
 | Organization | name, website, industry, notes | name |
 | Contact | name, email, phone, job title, organization, status (lead, qualified, customer) | name, status (default lead) |
-| Deal | name, organization, main contact, stage, value, probability, close date | name, organization (see Calls made), stage, value, close date |
+| Deal | name, organization, main contact, stage, value, probability, close date | name, organization (see Smaller calls), stage, value, close date |
 | Activity | type (note, call, email), the contact or deal it's on, description, when it happened, follow-up date, done | type (default note), contact or deal, description, when (default now) |
 
 - R1.1 An activity is on exactly one contact or exactly one deal, and that can't be changed later.
@@ -82,12 +100,13 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
   - A website is an `http` or `https` address. `https://` is added if it's left off. This one is for security (R12).
 - R1.4 Industry is free text, with suggestions from the industries already used.
 - R1.5 Two records can share a name.
+- R1.6 A lead is a contact with the lead status, so there's no separate list of leads.
 
 ## R2. Tables (Organizations, Contacts, Deals)
 
 - R2.1 Each table has a search box that updates as you type, ignores case and matches anywhere in the name. Contacts also match email. Deals also match the organization name.
 - R2.2 Clicking a column heading sorts by it, a second click reverses the sort, and further clicks keep switching between the two directions. Blank values sort last either way. The default is name A to Z, except Deals, which sorts by close date, soonest first.
-- R2.3 Tables show 25 rows a page, with the total count and page controls. Search and sort cover every row, not just the page.
+- R2.3 Tables show 25 rows a page, with the total count and page controls. Search and sort cover every row, not just the page. A page in the address past the last one, as after deleting the only row on the last page, shows the last page.
 - R2.4 Search, sort, page and filter stay in the address, so coming back from a record returns to the same view.
 - R2.5 Each table has an Add button and Edit and Delete on every row. Clicking a row opens the record.
 - R2.6 Contacts has a status filter (All, Lead, Qualified, Customer) with a count for each, which works together with search.
@@ -112,7 +131,7 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
 ## R4. Activities and follow-ups
 
 - R4.1 Log a note, call or email on a contact or deal, with an optional follow-up date.
-- R4.2 Activities can be edited and deleted from any timeline they appear on.
+- R4.2 Activities can be edited and deleted from any timeline they appear on. Editing an activity without changing its time keeps the time exactly, to the fraction of a second.
 - R4.3 A follow-up has a checkbox wherever it shows. Ticking it marks it done, and unticking marks it undone. A done follow-up leaves the dashboard and stays in timelines, shown as done.
 
 ## R5. Deals, stages and the pipeline
@@ -130,7 +149,7 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
 
 - R5.3 A won deal with no main contact is still won. There's just no contact to update.
 - R5.4 A probability set by hand on an open deal is kept until the stage changes.
-- R5.5 In the deal form, changing the stage shows the new probability straight away, and the new close date for Won or Lost. An open stage's probability and a Won or Lost close date can be overtyped before saving. What's shown is what's saved.
+- R5.5 In the deal form, changing the stage shows the new probability straight away, and the new close date for Won or Lost. Picking Won or Lost and then an open stage before saving brings back the close date from before. An open stage's probability and a Won or Lost close date can be overtyped before saving. What's shown is what's saved.
 - R5.6 A Won or Lost deal's close date can be edited, but not to a date in the future. Revenue won counts in the month of that date.
 - R5.7 **Pipeline board:** six columns. The four open columns show every open deal. Won and Lost are narrower, with compact cards, and show the deals whose close date is in the last 30 days.
 - R5.8 Cards can be dragged to another column or to any place in a column, including within their own. The order is saved, and kept after a refresh and a restart.
@@ -185,7 +204,7 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
 ## R9. Data and commands
 
 - R9.1 Every change is saved at once, and is still there after a refresh or a restart.
-- R9.2 **Sample data:** fictional, realistic, the same each time, and dated relative to the seed day.
+- R9.2 **Sample data:** fictional, realistic, the same each time, and dated relative to the seed day, so it always looks current.
   - About 16 organizations, across at least 6 industries.
   - About 50 contacts, at every status. The main contact of every won deal is a customer.
   - About 60 deals at every stage:
@@ -198,8 +217,8 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
     - At least 5 follow-ups that are done.
   - A full stage history for every deal past New.
   - Emails and websites use the reserved `.example` domain.
-- R9.3 `npm run dev` is the one documented command. With Node and uv installed, it fetches what's missing, creates and seeds a new database, starts the app and prints its address.
-- R9.4 `npm run seed` and `npm run empty` work as concern 4 says. They're safe to run while the app is running, and a refresh shows the result.
+- R9.3 `npm run dev` is the one documented command, and works on Mac, Linux and Windows. With Node and uv installed, it fetches what's missing, creates and seeds a new database, starts the app and prints its address.
+- R9.4 `npm run seed` and `npm run empty` work as decision 4 says. They're safe to run while the app is running, and a refresh shows the result.
 - R9.5 After the first run, the app starts and works with no internet connection, and loads nothing from outside the computer, fonts included.
 
 ## R10. Quality
@@ -226,20 +245,6 @@ The "Not in the MVP" list in `intent.md` applies throughout. Each requirement ha
 
 There's no sign-in, so the app must only be reachable from this computer, and other websites open in the same browser must not be able to read or change its data. The details are in D12.
 
-## Success criteria to requirements
-
-| Intent success criterion | Requirements |
-|---|---|
-| 1 Start with one command and land on the dashboard with sample data | R9.2, R9.3, R9.5 |
-| 2 Add, find, sort, edit and delete; kept after refresh and restart; reset and empty | R1, R2, R8, R9.1, R9.4, R10.3 |
-| 3 Status filter, linked records, organization timeline, global search | R2.6, R3, R7 |
-| 4 Pipeline drag, kept order, live totals, add in a column, late deals, Won and Lost rules | R5 |
-| 5 Timelines, stage-change entries, follow-ups | R3, R4, R5.2 |
-| 6 Dashboard figures for each range, month won, contact becomes customer | R5.2, R5.6, R6 |
-| 7 The look and the brand, a stunning dashboard | D2, D4, D13 |
-| 8 A newcomer finds answers within a couple of clicks | R6.7, R6.8, R7, D3 |
-| 9 Agent browser run, then the owner signs off | D10 |
-
 ---
 
 # Part 2: Design
@@ -255,6 +260,8 @@ browser ── React app ── Vite (:5173, proxies /api) ── FastAPI (127.0
 - `ACCOUNTABLE_DB_PATH` overrides the database path, which is how the tests use their own database.
 
 ## D2. Visual design (from the brand skill)
+
+The brand guidelines take priority over any general design guidance.
 
 ### D2.1 Type
 
@@ -345,6 +352,7 @@ browser ── React app ── Vite (:5173, proxies /api) ── FastAPI (127.0
 - A 232px left sidebar in Midnight holds the wordmark and the five sections, with `lucide-react` icons. The current section has a Sea Green dot and white text.
 - The top bar sits on the page background, with no line under it, and holds the global search.
 - Routes: `/`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id` and `/pipeline`. An unknown address shows "This page no longer exists" with a link to the dashboard.
+- Which companies we deal with, who our contacts are, what's in the pipeline, what happened last with a customer and what needs doing next are each within a couple of clicks of the dashboard.
 
 ## D4. Screens
 
@@ -395,7 +403,7 @@ Dashboard  Good morning. Here's where sales stand.          [3m][6m][12m][This y
 
 ### D4.3 Record pages
 
-- **Header:** the name, its chips (status or stage, Late), and Edit and Delete on the right.
+- **Header:** the name, its chips (status or stage, Late), and Edit and Delete on the right. A long name gives way, cut off with the full name on hover.
 - **Body:** the details and linked records take the left third, and the timeline takes the right two-thirds, with Log activity at its top.
 - **Timeline entries:**
   - A round colored icon per type: call in Sea Green, email in Marigold, note in Coral, stage change in Cerulean.
@@ -436,7 +444,7 @@ The board is from mockup 2, "Work first", with mockup 3's roomier cards and its 
   - Text that doesn't fit is cut off with an ellipsis, with the full text in the browser's own tooltip.
   - A late card has the pale Raspberry tint.
 - **Won and Lost cards** are compact: just the value and the name.
-- **Dragging:** the dragged card lifts with a soft shadow and a slight tilt. The other cards slide apart around a pale slot where it will land.
+- **Dragging:** the dragged card lifts with a soft shadow and a slight tilt. The other cards slide apart around a pale slot where it will land. Card boxes are measured once when a drag starts, so working out the drop never chases the cards as they slide.
 
 ### D4.5 Forms and dialogs
 
@@ -474,11 +482,11 @@ stage_changes  deal_id FK ON DELETE CASCADE, from_stage, to_stage, changed_at DA
 - **Stage changes** get their own table because they aren't activities. They have no type or description, can't be edited, and give the funnel its history.
 - **Required links** are enforced by the API, not the database, because deletes must be able to blank them.
 - **Ids** are never reused (`sqlite_autoincrement=True`), so an old link can't open a different record.
-- **Foreign keys** are off by default in SQLite. Turn them on for each connection in a SQLAlchemy connect event with `connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY, True)` (Python 3.12+). This keeps to the no-raw-SQL rule. The delete effects in R8 come from the foreign keys.
-- **Migrations** run with foreign keys off, all in one transaction. SQLite rebuilds a table to change it, and dropping the old table with foreign keys on would run its delete rules.
+- **Foreign keys** are off by default in SQLite. They're turned on for each connection in a SQLAlchemy connect event with `connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY, True)` (Python 3.12+), which keeps to the no-raw-SQL rule. The delete effects in R8 come from the foreign keys.
+- **Migrations** run with foreign keys off, all in one transaction. SQLite rebuilds a table to change it, and dropping the old table with foreign keys on would run its delete rules. Migrations must build the same tables as `tables.py`.
 - **Positions** order the cards within a stage. A drop between two cards takes the midpoint of their positions. When the gap gets too small, the server renumbers that stage.
 - **Indexes:** on every foreign key, `deals (stage, position)`, `activities (occurred_at)`, `activities (follow_up_date)` and `stage_changes (changed_at)`.
-- **Dates:** close and follow-up dates are plain dates. In the frontend, read them with date-fns `parseISO`, because `new Date("2026-10-31")` reads as UTC and shows the day before in US time zones.
+- **Dates:** close and follow-up dates are plain dates. In the frontend they're read with date-fns `parseISO`, because `new Date("2026-10-31")` reads as UTC and shows the day before in US time zones.
 - **Timelines** merge activities and stage changes in the backend, without duplicates, newest first. Each entry says what kind it is.
   - Organization: everything on its contacts and its deals.
   - Contact: their activities, plus everything on deals where they're the main contact.
@@ -510,6 +518,7 @@ All paths are under `/api`, in JSON. Dates are ISO strings. Times are in UTC and
   5. Put the deal at the top of the new column, unless the request gave a place.
 
   It takes today's date as an argument, so tests can fix it.
+- The timeline paging parameters are defined once, with the routes in `routers/deals.py`.
 - When `ACCOUNTABLE_TEST=1`, `POST /test/reset` reseeds, so each end-to-end test starts from the same data. The route doesn't exist otherwise.
 
 ## D7. Code layout
@@ -517,6 +526,7 @@ All paths are under `/api`, in JSON. Dates are ISO strings. Times are in UTC and
 ```
 package.json, package-lock.json   root scripts, frontend/ as an npm workspace
 pyproject.toml, uv.lock           backend/accountable/ as an installable package, Alembic's settings in [tool.alembic]
+.python-version                   3.12
 vitest.config.ts                  two projects: frontend/ and scripts/*.test.mjs
 playwright.config.ts              Chrome, the test servers on 5174 and 8766, no server reuse
 .gitignore                        node_modules, .venv, data/*.db, test output
@@ -548,7 +558,7 @@ backend/accountable/
       dashboard.py                the dashboard route and every figure it shows: headline figures,
                                   monthly series, funnel, follow-ups, recent activity
       testing.py                  POST /test/reset, mounted only when ACCOUNTABLE_TEST=1
-backend/tests/
+backend/tests/                    pytest, with conftest.py and factories.py
 frontend/
   package.json, index.html, tsconfig.json
   vite.config.ts                  /api proxy, 127.0.0.1, CORS off, server.fs limited
@@ -556,6 +566,7 @@ frontend/
   src/
     main.tsx, App.tsx             entry, routes, Query client
     styles.css                    Tailwind, D2 tokens, font imports
+    test/setup.ts                 Vitest setup
     lib/
       api.ts                      fetch client, error types for 404, 422 and backend unreachable, the query client
       format.ts                   money, dates and times
@@ -565,6 +576,10 @@ frontend/
       DataTable.tsx               TanStack Table with search, sort, paging and URL state
       RecordPicker.tsx            searchable picker that can add a missing record
       ConfirmDelete.tsx           delete dialog with counts
+      FormFrame.tsx               a form's body, its buttons and its save-failed message
+      PageHeader.tsx              page title with actions; a long record name gives way
+      QueryState.tsx              a screen's data, or why it isn't there (R11.2)
+      ScreenError.tsx             a screen that fails while drawing says so inside the shell (R11.1)
       Button.tsx, Dialog.tsx, Field.tsx, Checkbox.tsx   thin wrappers over Radix with the D2 styles
       LoadFailed.tsx, NotFound.tsx, EmptyState.tsx, Chip.tsx
     crm/
@@ -572,16 +587,19 @@ frontend/
       queries.ts                  TanStack Query hooks for every API route
       deals.ts                    stages, late, expected revenue, board totals, what a stage change fills in
       deleteText.ts               the delete dialogs' sentences
+      chips.tsx                   stage, status and Late chips
       Timeline.tsx                timeline with Show more, follow-up ticks, edit and delete
       StageBand.tsx               the stage band, used by the board and the dashboard
       GlobalSearch.tsx            top-bar search with cmdk, given to the Shell
-      forms/
-      board/
-      dashboard/
-      pages/
-e2e/                              fixtures.ts and helpers.ts, with the spec files plan.md lists
+      forms/                      the four record forms; formSupport.ts (field errors from the server,
+                                  closing when lists fail, website check); pickers.tsx
+      board/                      Board, BoardColumn, DealCard; placement.ts works out where a drop lands
+      dashboard/                  the dashboard's panels and charts
+      pages/                      the five sections' pages and the three record pages; recordParts.tsx
+                                  holds what the record pages share
+e2e/                              fixtures.ts, helpers.ts and the spec files in D10
 data/                             created on first run, the *.db file is gitignored
-docs/screenshots/                 the agent browser run's screenshots
+docs/screenshots/                 screenshots from browser checks
 ```
 
 `crm/` holds everything specific to the sales CRM, on both sides, so a later business area gets its own folder beside it.
@@ -612,7 +630,6 @@ docs/screenshots/                 the agent browser run's screenshots
 | Backend | FastAPI, Uvicorn, SQLAlchemy Core, Alembic, Pydantic, Faker (fixed seed, for people's names) |
 | Tests | Vitest, Testing Library (`@testing-library/react`, `user-event`, `jest-dom`), jsdom, pytest, httpx, `@playwright/test` |
 
-- **Before building:** check each library's current docs, because several have had recent major versions.
 - **Sample names:** organization and deal names are hand-written lists, so the sample data reads like a real business.
 - **The date can change while the app is open.** The page can stay open for days, so anything that depends on the date uses `useToday`, which checks the clock every minute and when the window is used again.
 
@@ -648,7 +665,7 @@ STATUS.md holds the run instructions for someone non-technical:
 
 ## D10. Testing
 
-`npm test` runs the TypeScript type check, then all three layers, each on a database of its own.
+`npm test` runs the TypeScript type check, then all three layers, each on a database of its own. It never touches `data/accountable.db`.
 
 **pytest**, on a fresh temporary database for each test:
 
@@ -663,39 +680,44 @@ STATUS.md holds the run instructions for someone non-technical:
 - Sample data meets R9.2, including when seeded on the 1st of a month.
 - An emptied database stays empty after a restart.
 - Migrations build the same tables as `tables.py`.
+- Security (D12).
 - A timing check at the R10.1 sizes.
 
-**Vitest:**
+**Vitest**, run with `TZ=America/Los_Angeles`:
 
 - Money and date formatting, including dates near midnight.
 - Expected revenue and board totals, using the same `shared/` cases as the backend.
 - The deal form's stage behaviour (R5.5).
-- Table search and sort.
+- Table search, sort and paging.
+- Where a dragged card lands.
 - The delete dialog's text.
+- The setup scripts' install-if-stale and version checks.
 
 **Playwright Test**, with the installed Chrome (`channel: 'chrome'`):
 
 - Starts its own API on 8766 and Vite on 5174, with a temporary database and `ACCOUNTABLE_TEST=1`. `reuseExistingServer` is off, so a test can never attach to the real app and change real data.
 - Every test fails on a console error, or on any request to an address outside the computer, which proves R9.5.
 - Drags use `page.mouse` with several small moves, because dnd-kit needs to see the pointer travel.
-- There's at least one spec file for each of success criteria 1 to 6 and 8, plus files for quality (console, keyboard, layout), failures (R11), security (R12) and a stress run at the R10.1 sizes, which runs last. [`plan.md`](plan.md) lists them.
 
-**Agent browser run (criterion 9):**
+| Spec file | Covers |
+|---|---|
+| `01-first-run.spec.ts` | landing on the dashboard with sample data on every screen |
+| `02-records.spec.ts`, `02-deletes.spec.ts`, `02-data-commands.spec.ts` | add, find, sort, edit and delete, kept after refresh; delete outcomes; seed and empty |
+| `03-links-and-search.spec.ts` | the status filter, linked records, the organization timeline, global search |
+| `04-pipeline.spec.ts` | dragging, kept order, live totals, adding in a column, late deals, Won and Lost |
+| `05-timelines.spec.ts` | activities, follow-ups and stage-change entries in every timeline |
+| `06-dashboard.spec.ts` | the dashboard's figures for each range |
+| `08-newcomer.spec.ts` | each everyday question answered within a couple of clicks (D3) |
+| `empty-database.spec.ts` | every screen on an empty database (R10.3) |
+| `quality.spec.ts` | console, keyboard and layout (R10) |
+| `failures.spec.ts` | R11 |
+| `security.spec.ts` | R12 |
+| `start.spec.ts` | starting and restarting its own copy of the app, on 5175 and 8767 |
+| `stress.spec.ts` | the R10.1 sizes, run last |
 
-- The agent uses every section and action in Chrome, at 1440 by 900 and 1280 by 720, including an emptied database, a restart and a start with the network off.
-- It checks each screen by eye against D2 to D4 and the chosen design (D13), saves screenshots to `docs/screenshots/` and fixes what it finds.
-- Then it hands over to the owner, who has the final say.
+## D11. Checking a change in the browser
 
-## D11. Build order
-
-1. Project setup: `scripts/`, the `seed` and `empty` commands, and the `npm test` wiring.
-2. The backend: tables, migrations, rules and API, with pytest. Then the sample data.
-3. The frontend shell: tokens, fonts, sidebar, top bar, error states. Then the three tables, with their forms and deletes.
-4. The record pages, timelines and activities.
-5. The pipeline.
-6. The dashboard.
-7. Global search, empty states and failure handling.
-8. Playwright, then the agent browser run.
+Passing tests are necessary but not enough. Before a change is called done, the agent uses what it touched in Chrome, the way a salesperson would, at 1440 by 900 and 1280 by 720. It checks each screen by eye against D2 to D4 and the chosen design (D13), with no errors in the browser console, saves screenshots to `docs/screenshots/` and fixes what it finds. Then the owner uses it and has the final say, including on how it looks.
 
 ## D12. Security
 
@@ -718,6 +740,6 @@ The owner compared three mockups in `docs/mockups/` and chose:
 
 [`mockups/4-chosen-design.html`](mockups/4-chosen-design.html) brings these together, with `4-chosen-design-dashboard.png` and `4-chosen-design-pipeline.png` beside it.
 
-- Build to it, and compare the finished app with it in the agent browser run.
-- Mockups 1 to 3 stay in the folder as a record of the options. They aren't a reference for the build.
+- The app follows it, and new screens should match it.
+- Mockups 1 to 3 stay in the folder as a record of the options. They aren't a reference.
 - The figures in the mockups come from `docs/mockups/shared.js` and are examples. The app's sample data follows R9.2.
