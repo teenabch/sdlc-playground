@@ -9,6 +9,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 - `docs/STANDARDS.md`: the coding standards every change follows
+- `docs/IMPROVE.md`: follow it at Deploy, after the review fixes and before the merge
 
 When a change alters the product, update `docs/spec.md` in the same change, so it still describes the product as it stands.
 
