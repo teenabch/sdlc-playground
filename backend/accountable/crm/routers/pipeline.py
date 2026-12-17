@@ -8,7 +8,7 @@ from datetime import date, timedelta
 
 from pydantic import BaseModel
 from fastapi import APIRouter
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 
 from accountable.crm import rules
 from accountable.crm.routers.deals import deal_query, get_deal, saved, to_deal
@@ -39,7 +39,12 @@ def closed_window(today: date) -> date:
 def read_pipeline(conn: Conn, today: Today) -> dict:
     query = (
         deal_query()
-        .where(or_(deals.c.stage.in_(rules.OPEN_STAGES), deals.c.close_date.between(closed_window(today), today)))
+        .where(
+            or_(
+                deals.c.stage.in_(rules.OPEN_STAGES),
+                and_(deals.c.stage.in_(rules.CLOSED_STAGES), deals.c.close_date.between(closed_window(today), today)),
+            )
+        )
         .order_by(None)
         .order_by(deals.c.position, deals.c.id)
     )

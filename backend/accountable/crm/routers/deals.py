@@ -4,23 +4,20 @@ A stage change from the form goes through rules.change_stage, like a move on the
 """
 
 from datetime import date
-from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import Connection, delete, func, select, update
 from sqlalchemy.orm import aliased
 
 from accountable.crm import rules
 from accountable.crm.schemas import Deal, DealCreate, DealSaved, DealUpdate, FieldErrors, sent_fields
 from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
-from accountable.crm.timeline import deal_timeline
+from accountable.crm.timeline import TimelineLimit, TimelineOffset, deal_timeline
 from accountable.deps import Conn, Now, Today
 
 router = APIRouter()
 
 
-TimelineLimit = Annotated[int, Query(ge=1, le=200)]
-TimelineOffset = Annotated[int, Query(ge=0)]
 MISSING = "This deal no longer exists."
 FUTURE_CLOSE = "A won or lost deal can't close in the future. Enter today or an earlier date."
 

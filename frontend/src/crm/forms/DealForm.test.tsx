@@ -92,6 +92,18 @@ describe('DealForm', () => {
     expect(field(/^Close date/)).toHaveValue(TODAY)
   })
 
+  it('picking Won, then an open stage again before saving, brings back the close date from before', async () => {
+    const deal: Deal = {
+      id: 6, name: 'Back and forth', stage: 'proposal', value: 1000, probability: 40, expected_revenue: 400, close_date: '2027-01-10', is_late: false,
+      position: 1, organization_id: 1, organization_name: null, main_contact_id: null, main_contact_name: null, created_at: '', updated_at: '',
+    }
+    const { user } = setup({ deal })
+    await user.selectOptions(field(/^Stage/), 'won')
+    expect(field(/^Close date/)).toHaveValue(TODAY)
+    await user.selectOptions(field(/^Stage/), 'negotiation')
+    expect(field(/Expected close date/)).toHaveValue('2027-01-10')
+  })
+
   it("lists the chosen organization's contacts first", async () => {
     const { user } = setup()
     await screen.findByRole('combobox', { name: /Organization/ })

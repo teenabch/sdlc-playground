@@ -126,6 +126,12 @@ describe('DataTable', () => {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
   })
 
+  it('shows the last page when the address names a page past the end, as after deleting its only row', () => {
+    setup(rowsOf(25), { url: '/deals?page=2' })
+    expect(names()).toHaveLength(25)
+    expect(screen.getByLabelText('Rows shown')).toHaveTextContent('1–25 of 25')
+  })
+
   it('searches and sorts every row, not just the page', async () => {
     const { user } = setup(rowsOf(60))
     await user.click(screen.getByRole('button', { name: 'Value' }))

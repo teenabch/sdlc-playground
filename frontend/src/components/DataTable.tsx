@@ -56,6 +56,10 @@ export function matchesSearch(fields: (string | null | undefined)[], search: str
   return fields.some((field) => field?.toLowerCase().includes(needle))
 }
 
+function matchingCount<T>(rows: T[], search: string, searchFields: (row: T) => (string | null | undefined)[]): number {
+  return search.trim() ? rows.filter((row) => matchesSearch(searchFields(row), search)).length : rows.length
+}
+
 /** The search text in the address, for pages that count rows outside the table. */
 export function useTableSearch(): string {
   const [params] = useSearchParams()
@@ -108,7 +112,9 @@ export function DataTable<T extends RowData>({
   const navigate = useNavigate()
   const search = params.get('q') ?? ''
   const sorting = readSort(params.get('sort'), defaultSort)
-  const pageIndex = Math.max(0, Number(params.get('page') ?? '1') - 1 || 0)
+  const askedPage = Math.max(0, Number(params.get('page') ?? '1') - 1 || 0)
+  // A page past the end, as after deleting the only row on the last page, shows the last one.
+  const pageIndex = Math.min(askedPage, Math.max(0, Math.ceil(matchingCount(rows, search, searchFields) / PAGE_SIZE) - 1))
 
   const update = (changes: Record<string, string | null>) =>
     setParams(

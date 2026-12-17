@@ -2,7 +2,7 @@
 // date for Won or Lost, straight away; either can be overtyped before saving, and what's
 // shown is what's saved.
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { Field, Select, TextInput } from '../../components/Field'
 import { FormFrame } from '../../components/FormFrame'
@@ -70,8 +70,14 @@ export function DealForm({ deal, initial = {}, onSaved, onCancel }: Props) {
   const organizationRows = organizations.data ?? []
   const organizationName = organizationRows.find((o) => o.id === organizationId)?.name ?? null
 
+  // The close date before Won or Lost was picked here, so changing back to an open stage
+  // before saving brings it back rather than keeping today's.
+  const openCloseDate = useRef<string | null>(null)
+
   const changeStage = (next: StageKey) => {
     const current = { stage: getValues('stage'), probability: Number(getValues('probability')), close_date: getValues('close_date') }
+    if (isOpenStage(current.stage)) openCloseDate.current = current.close_date
+    else if (isOpenStage(next) && openCloseDate.current !== null) current.close_date = openCloseDate.current
     const filled = stageChangeDefaults(current, next, today)
     setValue('stage', next)
     setValue('probability', String(filled.probability))
