@@ -1,0 +1,36 @@
+[project]
+name = "accountable"
+version = "0.1.0"
+description = "Accountable: a local sales CRM, the start of a Business OS."
+requires-python = "==3.12.*"
+dependencies = [
+    "alembic>=1.20.1",
+    "faker>=40.69.0",
+    "fastapi>=0.168.1",
+    "sqlalchemy>=2.1.10",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "accountable"
+module-root = "backend"
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+
+# Alembic reads its settings here, so there's no alembic.ini. The app itself runs the
+# migrations through accountable.db.migrate(); these settings are for writing new ones,
+# as in: uv run alembic revision --autogenerate -m "add a column"
+[tool.alembic]
+script_location = "%(here)s/backend/accountable/migrations"
+file_template = "%%(rev)s_%%(slug)s"

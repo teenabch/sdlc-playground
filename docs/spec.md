@@ -415,7 +415,7 @@ The board is from mockup 2, "Work first", with mockup 3's roomier cards and its 
 
   It stays in place while the board scrolls.
 - **Columns:**
-  - The four open columns share the width equally, at least 190px each. Won and Lost are 150px each. All six fit at 1440px, and the board scrolls sideways only when the window is too narrow.
+  - The four open columns share the width equally, at least 190px each. Won and Lost are 150px each. All six fit at 1440px. Below that, at 1280px and 1024px too, the board scrolls sideways inside itself, and the page doesn't.
   - Each column is headed by a solid block in its stage color, with 12px corners. It holds the stage name and count, a "+" to add a deal, the total value, and the expected revenue (or "Last 30 days" on Won and Lost).
   - Header blocks stay in place while each column's cards scroll.
 

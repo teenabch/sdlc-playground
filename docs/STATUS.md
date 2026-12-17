@@ -2,7 +2,7 @@
 
 ## Where it stands
 
-Planning.
+The MVP is built. All 12 phases of [`docs/plan.md`](plan.md) are done, and it's with the owner to check. It has been run only on Linux (WSL), in Chrome: a first run on a Mac or on Windows hasn't been tried yet.
 
 ## Done
 
@@ -14,11 +14,45 @@ Planning.
 - `2026-12-16` Sample data raised to about 60 deals, with a win in every month, in [`docs/intent.md`](intent.md) and R9.2 of [`docs/spec.md`](spec.md).
 - `2026-12-16` [`docs/plan.md`](plan.md) has the build plan: files, 12 phases, risks, and the tests that prove it, merged with the better parts of a second plan. No code has been written yet.
 - `2026-12-16` [`docs/spec.md`](spec.md) has the nine corrections that writing the plan turned up, listed in [`docs/plan.md`](plan.md).
+- `2026-12-16` The MVP is built, in the 12 phases of [`docs/plan.md`](plan.md). `npm run dev` sets itself up, creates a database with sample data, and starts the app at http://localhost:5173; `npm run seed` and `npm run empty` ask first. It has the Organizations, Contacts and Deals tables with search, sort and paging; record pages with merged timelines, activities and follow-ups; the pipeline board, dragged by mouse or keyboard under the R5.2 stage rules; the dashboard with revenue won, the pipeline, deals won and lost, the funnel, follow-ups and recent activity; and global search from the top bar. Everything runs on this computer, works offline once set up, and the dashboard fits one screen at 1440 by 900 and 1280 by 720. `npm test` passes in full from a clean copy (vitest 159, pytest 349, Playwright 112), including the stress checks at 500 deals, without touching `data/accountable.db`. Screenshots from the final browser run are in [`docs/screenshots/`](screenshots/).
 
 ## Next
 
-- Build the MVP following [`docs/plan.md`](plan.md), phase by phase.
+- The owner checks the MVP against [`docs/intent.md`](intent.md), and hands it to a newcomer with no instructions (success criterion 8).
+- Try `npm run dev` on a Mac and on Windows. Only Linux has been tried.
 
 ## How to run
 
-Not yet available.
+Accountable runs on your own computer. Nothing is sent anywhere, and once it's set up it works without the internet.
+
+**Install two tools, once:**
+
+1. **Node.js**, version 24 or later. Download the LTS version from https://nodejs.org and install it.
+2. **uv**, which runs the Python part. Follow https://docs.astral.sh/uv/getting-started/installation/, then open a new terminal window.
+
+You also need Google Chrome to run the tests, but not to use the app.
+
+**Start it:** open a terminal in the Accountable folder and type:
+
+```
+npm run dev
+```
+
+The first time, it sets itself up, which takes a minute or two and needs the internet. Then it prints `Accountable is running at http://localhost:5173`. Open that address in your browser.
+
+Keep the terminal window open while you use Accountable. To stop it, click in that window and press Ctrl+C. Your records are kept, and they're there the next time you start it.
+
+If it says "Port 5173 is in use. Is Accountable already running?", it's already open in another terminal window.
+
+**Sample data:** the first start fills Accountable with made-up companies, people and deals, so you can try everything.
+
+- `npm run empty` deletes every record, so you can start on your own. It says what it will delete and asks you to type `yes` first.
+- `npm run seed` puts the sample data back, also asking first.
+
+Both work while the app is running. Refresh the browser afterwards.
+
+**Backups:** everything is in one file, `data/accountable.db`. To back it up, stop the app and copy that file somewhere safe. To restore, stop the app and copy it back.
+
+**Tests:** `npm test` checks everything. It uses a database of its own and never touches your records.
+
+Not yet tried: a first run on a Mac or on Windows. It has only been run on Linux.

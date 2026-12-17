@@ -1,0 +1,25 @@
+{
+  "about": "Expected revenue of one deal: value times probability, to the nearest whole dollar, halves rounding up. Read by both the pytest and Vitest suites.",
+  "cases": [
+    { "value": 10000, "probability": 5, "expected": 500 },
+    { "value": 48000, "probability": 70, "expected": 33600 },
+    { "value": 12345, "probability": 5, "expected": 617 },
+    { "value": 12350, "probability": 5, "expected": 618 },
+    { "value": 12330, "probability": 5, "expected": 617 },
+    { "value": 1, "probability": 50, "expected": 1 },
+    { "value": 3, "probability": 50, "expected": 2 },
+    { "value": 5, "probability": 50, "expected": 3 },
+    { "value": 101, "probability": 50, "expected": 51 },
+    { "value": 1, "probability": 49, "expected": 0 },
+    { "value": 1, "probability": 51, "expected": 1 },
+    { "value": 999, "probability": 33, "expected": 330 },
+    { "value": 2050, "probability": 5, "expected": 103 },
+    { "value": 7, "probability": 70, "expected": 5 },
+    { "value": 15, "probability": 70, "expected": 11 },
+    { "value": 0, "probability": 70, "expected": 0 },
+    { "value": 25000, "probability": 0, "expected": 0 },
+    { "value": 25000, "probability": 100, "expected": 25000 },
+    { "value": 12500000, "probability": 70, "expected": 8750000 },
+    { "value": 9999999, "probability": 99, "expected": 9899999 }
+  ]
+}
