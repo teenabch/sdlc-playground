@@ -8,6 +8,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/changes/<branch name>/`: one folder per change, named after its git branch, holding its `intent.md` (what the change is for) and `plan.md` (how it gets built). Read only the current change's folder, the one named after the branch you're on. Other changes' folders are history: don't read them.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
+- `docs/STANDARDS.md`: the coding standards every change follows
 
 When a change alters the product, update `docs/spec.md` in the same change, so it still describes the product as it stands.
 
