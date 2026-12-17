@@ -533,6 +533,8 @@ playwright.config.ts              Chrome, the test servers on 5174 and 8766, no 
 .prettierrc.json                  Prettier for frontend/: no semicolons, single quotes, 120 wide
 .gitleaks.toml                    gitleaks' default rules, allowing the git-ignored .env
 tools/eslint/                     ESLint for frontend/, its own package so typescript-eslint gets TypeScript 6
+lefthook.yml                      the git pre-commit hook: formats staged files, then lint, types and gitleaks
+.claude/settings.json             Claude Code's shared settings and hooks
 shared/
   expected-revenue-cases.json     cases read by both the pytest and Vitest suites
 scripts/                          Node built-ins only, so they run before npm install
@@ -541,6 +543,9 @@ scripts/                          Node built-ins only, so they run before npm in
   data.mjs                        npm run seed and npm run empty: setup, counts, asks, --yes
   test.mjs                        npm test: setup, type check, Vitest, pytest, Playwright, fails if any fail
   check.mjs                       npm run check: format, lint, complexity, types, secrets, npm test with coverage
+  agent-hooks.mjs                 what the Claude Code hooks decide, tested by agent-hooks.test.mjs
+  agent-guard-env.mjs             Claude Code PreToolUse hook: blocks any change to .env
+  agent-check-on-stop.mjs         Claude Code Stop hook: runs check:quick, sends a failure back once
   setup.test.mjs                  tests for the install-if-stale and version checks, run by Vitest
 backend/accountable/
   main.py                         app, trusted hosts, JSON-only check, startup, one router per area
@@ -648,6 +653,7 @@ docs/screenshots/                 screenshots from browser checks
 | `npm run check` | Prettier, ESLint, ruff format and check, ty, gitleaks, then `npm test` with at least 80% unit test coverage; fails if any fail |
 | `npm run check:quick` | The same checks without the end-to-end tests |
 | `npm run format` | Fixes the formatting with Prettier and ruff format |
+| `npm install` | Also installs the lefthook git hooks, through the `prepare` script |
 
 `scripts/dev.mjs`, using only Node built-ins:
 

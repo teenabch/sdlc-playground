@@ -21,6 +21,7 @@ When a change alters the product, update `docs/spec.md` in the same change, so i
 - `npm run check:quick` runs the same checks without the end-to-end tests, for quicker feedback while working.
 - `npm run format` fixes the formatting (Prettier and ruff format).
 - Fix what the checks find; never weaken a rule with a disable comment, `noqa`, an ignore or a config change. If a rule doesn't suit the project, ask the owner first.
+- Hooks: a lefthook pre-commit hook formats the staged files and runs lint, types and gitleaks (not the tests). In Claude Code, `npm run check:quick` runs when you finish a turn and sends a failure back once to fix, and edits to `.env` are blocked, as is any shell command that names it. Don't bypass them (no `--no-verify`, no `LEFTHOOK=0`).
 - To run some layers only: `npm test -- pytest playwright`. Anything after a second `--` goes to each layer, as in `npm test -- playwright -- e2e/01-first-run.spec.ts`.
 
 Update `docs/STATUS.md` when you finish a piece of work

@@ -1,0 +1,37 @@
+# Git hooks (lefthook). npm install sets them up through the prepare script.
+# pre-commit formats the staged files and stages the fixes, then runs lint, the type checks and
+# gitleaks. It leaves the tests out to stay quick: npm run check runs those.
+
+pre-commit:
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: 'frontend/**/*'
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: 'backend/**/*.py'
+            run: uv run --no-sync ruff format {staged_files}
+            stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            glob: 'frontend/**/*.{ts,tsx}'
+            run: node tools/eslint/node_modules/eslint/bin/eslint.js --config tools/eslint/eslint.config.js --max-warnings 0 {staged_files}
+          - name: ruff check
+            glob: 'backend/**/*.py'
+            run: uv run --no-sync ruff check {staged_files}
+          - name: tsc
+            glob: '{frontend,e2e}/**/*.{ts,tsx}'
+            run: npx tsc -p frontend/tsconfig.json --noEmit && npx tsc -p e2e/tsconfig.json --noEmit
+          - name: ty
+            glob: 'backend/**/*.py'
+            run: uv run --no-sync ty check backend
+          - name: gitleaks
+            run: gitleaks git --pre-commit --staged --no-banner --redact .

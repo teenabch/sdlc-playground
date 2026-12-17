@@ -20,10 +20,23 @@ The MVP is built. All 12 phases of [`docs/changes/mvp/plan.md`](changes/mvp/plan
 - `2026-12-17` The docs are reorganized for future changes. [`docs/spec.md`](spec.md) now describes the whole product as it stands, including the problem it solves, and is the first thing to read. The MVP's intent and plan moved to [`docs/changes/mvp/`](changes/mvp/); each change gets a folder named after its branch. [`docs/REVIEW.md`](REVIEW.md) flags code the spec doesn't describe. No code changed.
 - `2026-12-17` [`docs/STANDARDS.md`](STANDARDS.md) holds the coding standards. `AGENTS.md` points to it, and [`docs/REVIEW.md`](REVIEW.md) checks every change against it. No code changed.
 - `2026-12-17` `npm run check` runs Prettier, ESLint (recommended TypeScript, React Hooks and accessibility rules), ruff format, ruff check, ty, gitleaks, and `npm test` with at least 80% unit test coverage; cyclomatic complexity is capped at 15 per function. `npm run check:quick` skips the end-to-end tests and `npm run format` fixes the formatting. ESLint has its own package in `tools/eslint/`, because typescript-eslint needs TypeScript 6 while `tsc` is TypeScript 7. Everything the checks found is fixed, with no rule weakened: the code is formatted, complex functions are split, dialogs focus their first field without `autoFocus`, and the backend's types are exact. 140 new unit tests take frontend coverage from 41% to 97% of lines (backend 98%). `npm run check` passes in full (vitest 301, pytest 349, Playwright 112).
+- `2026-12-17` Three hooks, listed under [Hooks](#hooks): a lefthook pre-commit hook, and two Claude Code hooks. Each was tested with planted failures.
 
 ## Coding Standards
 
 The coding standards are in [`docs/STANDARDS.md`](STANDARDS.md) and change over time. `AGENTS.md` points to the file, and [`docs/REVIEW.md`](REVIEW.md) checks every change against it.
+
+## Hooks
+
+The hooks that run on their own. Update this list when one is added, changed or removed.
+
+| Hook | When it runs | What it does | Where |
+| --- | --- | --- | --- |
+| Pre-commit (lefthook) | `git commit` | Formats the staged files (Prettier, ruff format) and stages the fixes, then runs ESLint, ruff check, tsc, ty and gitleaks. Leaves out the tests, so it takes about 2 seconds. `npm install` sets it up, through the `prepare` script | `lefthook.yml` |
+| Check on stop (Claude Code `Stop`) | The agent finishes a turn | Runs `npm run check:quick`, about 35 seconds, unless nothing has changed since it last passed (a fingerprint of the git working tree, kept in `.git/agent-check-passed`), when it lets the agent stop at once. On a failure it blocks the stop and sends the failure back once only, so it can't loop, telling the agent to fix the code, not the rules, and to say what it couldn't fix. Long output is cut from the middle, keeping the first problems and the summary | `scripts/agent-check-on-stop.mjs` |
+| Protect .env (Claude Code `PreToolUse`) | Before any Edit, Write, MultiEdit, NotebookEdit, Bash or PowerShell call | Blocks any edit to a `.env` file, in any case (`.ENV` too), and any shell command that names `.env`. `.env.example` is allowed. If the hook itself fails (a crash, a timeout, bad input), the call is blocked too (`onFailure: "block"`) | `scripts/agent-guard-env.mjs` |
+
+The Claude Code hooks are registered in `.claude/settings.json`. What they decide is in `scripts/agent-hooks.mjs`, and `scripts/agent-hooks.test.mjs` tests it on every `npm test`. Don't bypass them: no `--no-verify`, no `LEFTHOOK=0`.
 
 ## Next
 

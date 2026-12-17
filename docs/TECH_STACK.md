@@ -15,6 +15,8 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm test` runs all the tests and fails if any test fails
 - `npm run check` runs the formatters, linters (at most 15 cyclomatic complexity per function), type checks (tsc and ty), a gitleaks secrets scan and `npm test` with at least 80% unit test coverage, and fails if any of them fails; `npm run check:quick` leaves out the end-to-end tests
 - `npm run format` fixes the formatting
+- lefthook runs a pre-commit hook: it formats the staged files, then runs ESLint, ruff check, tsc, ty and gitleaks, without the tests. `npm install` sets it up
+- Claude Code hooks in `.claude/settings.json`: at the end of each turn `npm run check:quick` runs, and a failure is sent back to the agent once to fix; any edit to `.env` is blocked
 - `npm run seed` resets the database to the sample data
 - `npm run empty` empties the database, to start with real data
 
