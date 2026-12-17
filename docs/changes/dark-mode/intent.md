@@ -22,6 +22,9 @@ A dark mode with a toggle on every page, across every section.
 - The toggle is a button at the foot of the sidebar, below the five sections, so it's on every page and the top bar stays as it is.
 - The choice is remembered in this browser's local storage, not in the database. It's applied before the page draws, so a reload never flashes light first, and seed and empty don't touch it.
 - Dark surfaces follow the brand skill exactly: a `#04232E` page background, with pure black (`#000000`) panels, cards and dialogs.
+- In dark mode only, Negotiation's fill is lifted from Midnight to `#2A7690`, with white text, because Midnight almost disappears on black. Light mode keeps Midnight with Sea Mist text.
+- In dark mode, dialogs and the dragged card get a faint Sea Mist glow in place of a shadow, and messages are Sea Mist with Midnight text.
+- Light mode must look the same after the colors are moved into tokens. The plan checks this by comparing light-mode screenshots from before and after the change.
 
 ## Not in this change
 
