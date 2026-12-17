@@ -1,15 +1,16 @@
 """Spec D5 positions and R5.8: where a deal goes in its column."""
 
+import itertools
 import threading
 from datetime import timedelta
 
 import pytest
+from factories import AT, TODAY, add_deal
 from sqlalchemy import select, update
 
 from accountable import db
 from accountable.crm.rules import change_stage, create_deal, move_deal, place_deal
 from accountable.crm.tables import deals, stage_changes
-from factories import AT, TODAY, add_deal
 
 
 def column(conn, stage):
@@ -86,12 +87,14 @@ def test_after_id_must_be_in_the_column(conn, three):
 
 
 def test_a_tiny_gap_renumbers_the_stage_and_keeps_the_order(conn):
-    ids = [add_deal(conn, f"d{i}", stage="proposal", position=p) for i, p in enumerate([1.0, 1.0 + 1e-7, 1.0 + 2e-7, 5.0])]
+    ids = [
+        add_deal(conn, f"d{i}", stage="proposal", position=p) for i, p in enumerate([1.0, 1.0 + 1e-7, 1.0 + 2e-7, 5.0])
+    ]
     mover = add_deal(conn, "mover", stage="new")
     move_deal(conn, mover, "proposal", after_id=ids[0], at=AT)
     assert column(conn, "proposal") == [ids[0], mover, *ids[1:]]
     positions = sorted(conn.execute(select(deals.c.position).where(deals.c.stage == "proposal")).scalars())
-    gaps = [b - a for a, b in zip(positions, positions[1:])]
+    gaps = [b - a for a, b in itertools.pairwise(positions)]
     assert min(gaps) >= 0.5
 
 

@@ -1,5 +1,6 @@
 """Spec R9.2 and R10.1: the sample data and the stress data."""
 
+import itertools
 from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 from urllib.parse import urlparse
@@ -12,7 +13,14 @@ from accountable.crm import rules
 from accountable.crm.sample_data import add_months, sample, stress
 from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
 
-SEED_DAYS = [date(2026, 12, 16), date(2026, 12, 1), date(2027, 1, 1), date(2027, 1, 31), date(2028, 2, 29), date(2026, 3, 31)]
+SEED_DAYS = [
+    date(2026, 12, 16),
+    date(2026, 12, 1),
+    date(2027, 1, 1),
+    date(2027, 1, 31),
+    date(2028, 2, 29),
+    date(2026, 3, 31),
+]
 
 
 def local_date(stored: datetime) -> date:
@@ -27,8 +35,13 @@ def end_of_seed_day(today: date) -> datetime:
 def load(conn):
     return {
         name: conn.execute(select(table).order_by(table.c.id)).all()
-        for name, table in [("organizations", organizations), ("contacts", contacts), ("deals", deals),
-                            ("activities", activities), ("stage_changes", stage_changes)]
+        for name, table in [
+            ("organizations", organizations),
+            ("contacts", contacts),
+            ("deals", deals),
+            ("activities", activities),
+            ("stage_changes", stage_changes),
+        ]
     }
 
 
@@ -120,7 +133,7 @@ def test_every_deal_past_new_has_a_full_history(seeded):
             continue
         assert history, deal.name
         assert history[0].from_stage == "new"
-        for before, after in zip(history, history[1:]):
+        for before, after in itertools.pairwise(history):
             assert after.from_stage == before.to_stage
         assert history[-1].to_stage == deal.stage
 
@@ -186,7 +199,9 @@ def test_activities_on_closed_deals_happen_before_they_closed(seeded):
 def test_recent_activity_looks_like_real_work(seeded):
     """The dashboard's 10 newest entries mix activities with stage changes, at different times."""
     _, data = seeded
-    entries = [("activity", a.occurred_at) for a in data["activities"]] + [("stage_change", c.changed_at) for c in data["stage_changes"]]
+    entries = [("activity", a.occurred_at) for a in data["activities"]] + [
+        ("stage_change", c.changed_at) for c in data["stage_changes"]
+    ]
     newest = sorted(entries, key=lambda e: e[1], reverse=True)[:10]
     assert any(kind == "activity" for kind, _ in newest), newest
     assert max(Counter(at for _, at in newest).values()) <= 2, newest

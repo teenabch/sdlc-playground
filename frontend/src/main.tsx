@@ -21,7 +21,12 @@ createRoot(document.getElementById('root')!).render(
         position="bottom-right"
         toastOptions={{
           className: 'font-sans',
-          style: { background: 'var(--color-ink)', color: '#fff', border: 'none', borderRadius: 'var(--radius-control)' },
+          style: {
+            background: 'var(--color-ink)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 'var(--radius-control)',
+          },
         }}
       />
     </QueryClientProvider>

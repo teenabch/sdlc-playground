@@ -7,7 +7,11 @@ import { SAVE_FAILED } from '../../components/FormFrame'
 import { ValidationError } from '../../lib/api'
 
 /** Puts a refused save's messages beside their fields. Returns the message for the whole form. */
-export function showSaveError<T extends FieldValues>(error: unknown, setError: UseFormSetError<T>, fields: readonly string[]): string | null {
+export function showSaveError<T extends FieldValues>(
+  error: unknown,
+  setError: UseFormSetError<T>,
+  fields: readonly string[],
+): string | null {
   if (error instanceof ValidationError) {
     const unplaced: string[] = []
     for (const [field, message] of Object.entries(error.errors)) {
@@ -43,7 +47,8 @@ export function websiteProblem(raw: string): string | null {
   if (/\s/.test(value)) return WEBSITE_MESSAGE
   const scheme = /^([a-zA-Z][a-zA-Z0-9+.-]*):(.*)$/s.exec(value)
   const hasScheme = scheme !== null && !/^\d/.test(scheme[2])
-  if (hasScheme && (!['http', 'https'].includes(scheme[1].toLowerCase()) || !scheme[2].startsWith('//'))) return WEBSITE_MESSAGE
+  if (hasScheme && (!['http', 'https'].includes(scheme[1].toLowerCase()) || !scheme[2].startsWith('//')))
+    return WEBSITE_MESSAGE
   try {
     const url = new URL(hasScheme ? value : `https://${value}`)
     return ['http:', 'https:'].includes(url.protocol) && url.hostname ? null : WEBSITE_MESSAGE

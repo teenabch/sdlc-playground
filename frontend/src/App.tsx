@@ -17,7 +17,13 @@ export function appRoutes(routes: RouteObject[], nav: NavItem[]): RouteObject[] 
       children: [
         {
           errorElement: <ScreenError />,
-          children: [...routes, { path: '*', element: <NotFound message="This page no longer exists." backTo="/" backLabel="Back to the dashboard" /> }],
+          children: [
+            ...routes,
+            {
+              path: '*',
+              element: <NotFound message="This page no longer exists." backTo="/" backLabel="Back to the dashboard" />,
+            },
+          ],
         },
       ],
     },

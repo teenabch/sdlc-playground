@@ -18,7 +18,17 @@ import { DealForm } from '../forms/DealForm'
 import { useContact, useDeleteImpact, useDeleteRecord, type ContactDetail, type ContactImpact } from '../queries'
 import { Timeline } from '../Timeline'
 import { dealSavedMessage } from './DealsPage'
-import { DealRow, DetailList, isMissing, LinkedList, linkClass, Panel, RecordBody, RecordMissing, useRecordId } from './recordParts'
+import {
+  DealRow,
+  DetailList,
+  isMissing,
+  LinkedList,
+  linkClass,
+  Panel,
+  RecordBody,
+  RecordMissing,
+  useRecordId,
+} from './recordParts'
 
 export function ContactPage() {
   const id = useRecordId()
@@ -96,7 +106,11 @@ function ContactDetailView({ contact }: { contact: ContactDetail }) {
                 </Button>
               }
             >
-              <LinkedList items={contact.deals} empty={`${contact.name} isn't the main contact on any deal yet.`} render={(deal) => <DealRow key={deal.id} deal={deal} />} />
+              <LinkedList
+                items={contact.deals}
+                empty={`${contact.name} isn't the main contact on any deal yet.`}
+                render={(deal) => <DealRow key={deal.id} deal={deal} />}
+              />
             </Panel>
           </>
         }

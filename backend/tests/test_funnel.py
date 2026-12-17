@@ -1,5 +1,6 @@
 """Spec R6.5 and R6.6: the funnel of value that reached each stage."""
 
+import itertools
 from datetime import datetime
 
 from factories import add_deal, add_stage_change
@@ -13,7 +14,7 @@ def funnel(client, range_key="12m"):
 
 
 def history(conn, deal, *stages):
-    for n, (before, after) in enumerate(zip(stages, stages[1:])):
+    for n, (before, after) in enumerate(itertools.pairwise(stages)):
         add_stage_change(conn, deal, before, after, changed_at=datetime(2026, 3, 2 + n, 15))
 
 
@@ -33,11 +34,11 @@ def test_the_funnel(client, engine):
     stages = funnel(client)
     assert list(stages) == ["new", "qualified", "proposal", "negotiation", "won"]  # Lost isn't on the funnel
     assert {k: (s["value"], s["count"]) for k, s in stages.items()} == {
-        "new": (31000, 5),          # every deal counts towards New
-        "qualified": (30000, 4),    # a skipped stage still counts
-        "proposal": (22000, 3),     # moving back keeps the furthest stage; lost counts up to the stage before Lost
+        "new": (31000, 5),  # every deal counts towards New
+        "qualified": (30000, 4),  # a skipped stage still counts
+        "proposal": (22000, 3),  # moving back keeps the furthest stage; lost counts up to the stage before Lost
         "negotiation": (16000, 1),
-        "won": (16000, 1),          # a deal added at Won reaches every stage
+        "won": (16000, 1),  # a deal added at Won reaches every stage
     }
     assert stages["new"]["share_of_previous"] is None
     assert stages["qualified"]["share_of_previous"] == round(30000 / 31000, 4)

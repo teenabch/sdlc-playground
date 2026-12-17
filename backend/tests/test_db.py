@@ -3,24 +3,41 @@ delete effects that come from foreign keys."""
 
 import os
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from sqlalchemy import delete, inspect, select, update
+from factories import add_activity, add_contact, add_deal, add_organization, add_stage_change
+from sqlalchemy import Connection, delete, inspect, select, update
 from sqlalchemy.exc import IntegrityError
 
 from accountable import db
 from accountable.crm import tables
 from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
-from factories import add_activity, add_contact, add_deal, add_organization, add_stage_change
 
 CRM_TABLES = {"organizations", "contacts", "deals", "activities", "stage_changes"}
 
 
 def no_fill(_conn) -> None:
     pass
+
+
+def fill_with(name: str = "Northwind Ltd") -> Callable[[Connection], None]:
+    """A fill for ensure_database that adds one organization.
+
+    Args:
+        name: the organization's name.
+
+    Returns:
+        The fill function.
+    """
+
+    def fill(conn: Connection) -> None:
+        add_organization(conn, name)
+
+    return fill
 
 
 def migrations_with(tmp_path: Path, extra_versions: dict[str, str]) -> Path:
@@ -32,7 +49,7 @@ def migrations_with(tmp_path: Path, extra_versions: dict[str, str]) -> Path:
     return location
 
 
-FAILING_0002 = '''
+FAILING_0002 = """
 import sqlalchemy as sa
 from alembic import op
 
@@ -47,9 +64,9 @@ def upgrade():
     with op.batch_alter_table("organizations") as batch:
         batch.add_column(sa.Column("size", sa.Integer()))
     raise RuntimeError("migration failed partway")
-'''
+"""
 
-REBUILDING_0002 = '''
+REBUILDING_0002 = """
 import sqlalchemy as sa
 from alembic import op
 
@@ -65,7 +82,7 @@ def upgrade():
         batch.add_column(sa.Column("size", sa.Integer()))
     with op.batch_alter_table("contacts", recreate="always") as batch:
         batch.add_column(sa.Column("nickname", sa.Text()))
-'''
+"""
 
 
 # Foreign keys and delete effects
@@ -160,7 +177,9 @@ def test_defaults(engine):
         assert row.status == "lead"
         assert row.created_at is not None and row.updated_at is not None
         activity = add_activity(conn, contact_id=contact)
-        assert conn.execute(select(activities.c.follow_up_done).where(activities.c.id == activity)).scalar_one() is False
+        assert (
+            conn.execute(select(activities.c.follow_up_done).where(activities.c.id == activity)).scalar_one() is False
+        )
 
 
 def test_ids_are_not_reused_after_a_delete(engine):
@@ -258,7 +277,7 @@ def test_migrations_on_a_filled_database_keep_every_row_and_link(engine, test_db
 
 
 def test_ensure_database_builds_and_fills_a_new_database(test_db_path):
-    assert db.ensure_database(test_db_path, lambda conn: add_organization(conn, "Filled")) is True
+    assert db.ensure_database(test_db_path, fill_with("Filled")) is True
     assert test_db_path.exists()
     assert not db.building_path(test_db_path).exists()
     engine = db.make_engine(test_db_path)
@@ -277,7 +296,7 @@ def test_an_interrupted_build_leaves_no_database_and_the_next_start_builds_again
     assert not test_db_path.exists()
     assert db.building_path(test_db_path).exists()
 
-    assert db.ensure_database(test_db_path, lambda conn: add_organization(conn, "Whole")) is True
+    assert db.ensure_database(test_db_path, fill_with("Whole")) is True
     assert not db.building_path(test_db_path).exists()
     engine = db.make_engine(test_db_path)
     with engine.connect() as conn:
@@ -286,13 +305,13 @@ def test_an_interrupted_build_leaves_no_database_and_the_next_start_builds_again
 
 
 def test_an_emptied_database_stays_empty(test_db_path):
-    db.ensure_database(test_db_path, lambda conn: add_organization(conn))
+    db.ensure_database(test_db_path, fill_with())
     engine = db.make_engine(test_db_path)
     with engine.begin() as conn:
         db.delete_all_rows(conn)
     engine.dispose()
 
-    assert db.ensure_database(test_db_path, lambda conn: add_organization(conn)) is False
+    assert db.ensure_database(test_db_path, fill_with()) is False
     engine = db.make_engine(test_db_path)
     with engine.connect() as conn:
         assert set(db.count_rows(conn).values()) == {0}

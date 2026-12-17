@@ -8,11 +8,11 @@ fills a new database.
 import os
 import sqlite3
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import Connection, Engine, MetaData, URL, create_engine, delete, event, func, select
+from sqlalchemy import URL, Connection, Engine, MetaData, create_engine, delete, event, func, select
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB_PATH = REPO_ROOT / "data" / "accountable.db"
@@ -36,7 +36,7 @@ write_lock = threading.Lock()
 
 
 @contextmanager
-def write_transaction(engine: Engine) -> Iterator[Connection]:
+def write_transaction(engine: Engine) -> Generator[Connection]:
     """One transaction holding the write lock: how every write to the database is made."""
     with write_lock, engine.begin() as connection:
         yield connection

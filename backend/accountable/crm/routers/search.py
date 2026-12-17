@@ -21,7 +21,7 @@ def search(conn: Conn, q: Annotated[str, Query(max_length=200)] = "") -> dict:
     text = q.strip()
     if not text:
         return {"organizations": [], "contacts": [], "deals": []}
-    match = lambda column: column.icontains(text, autoescape=True)  # noqa: E731
+    match = lambda column: column.icontains(text, autoescape=True)
 
     found_organizations = conn.execute(
         select(organizations.c.id, organizations.c.name, organizations.c.industry)

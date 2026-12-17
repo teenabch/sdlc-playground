@@ -3,7 +3,6 @@
 from datetime import date, timedelta
 
 import pytest
-
 from factories import add_contact, add_deal, add_organization
 
 TODAY = date(2026, 12, 16)
@@ -22,12 +21,20 @@ def deals_on_board(client, engine):
         org = add_organization(conn, "Northwind Ltd")
         ana = add_contact(conn, "Ana Ruiz", organization_id=org)
         ids = {
-            "new": add_deal(conn, "New one", stage="new", value=10000, probability=5, organization_id=org, main_contact_id=ana),
-            "qualified_late": add_deal(conn, "Late one", stage="qualified", value=20000, probability=20, close_date=TODAY - timedelta(days=1)),
+            "new": add_deal(
+                conn, "New one", stage="new", value=10000, probability=5, organization_id=org, main_contact_id=ana
+            ),
+            "qualified_late": add_deal(
+                conn, "Late one", stage="qualified", value=20000, probability=20, close_date=TODAY - timedelta(days=1)
+            ),
             "proposal": add_deal(conn, "Proposal one", stage="proposal", value=12350, probability=5, close_date=TODAY),
             "negotiation": add_deal(conn, "Big one", stage="negotiation", value=50000, probability=70),
-            "won_recent": add_deal(conn, "Won lately", stage="won", value=7000, probability=100, close_date=TODAY - timedelta(days=29)),
-            "won_old": add_deal(conn, "Won long ago", stage="won", value=9000, probability=100, close_date=TODAY - timedelta(days=30)),
+            "won_recent": add_deal(
+                conn, "Won lately", stage="won", value=7000, probability=100, close_date=TODAY - timedelta(days=29)
+            ),
+            "won_old": add_deal(
+                conn, "Won long ago", stage="won", value=9000, probability=100, close_date=TODAY - timedelta(days=30)
+            ),
             "lost_today": add_deal(conn, "Lost today", stage="lost", value=3000, probability=0, close_date=TODAY),
         }
     return {"org": org, "ana": ana, **ids}
@@ -65,7 +72,13 @@ def test_column_and_board_totals(client, deals_on_board):
 def test_cards_carry_what_the_card_shows(client, deals_on_board):
     _, columns = board(client)
     card = columns["new"]["deals"][0]
-    assert (card["name"], card["value"], card["probability"], card["organization_name"], card["main_contact_name"]) == ("New one", 10000, 5, "Northwind Ltd", "Ana Ruiz")
+    assert (card["name"], card["value"], card["probability"], card["organization_name"], card["main_contact_name"]) == (
+        "New one",
+        10000,
+        5,
+        "Northwind Ltd",
+        "Ana Ruiz",
+    )
 
 
 def test_cards_are_in_position_order(client, engine):
@@ -93,7 +106,12 @@ def test_move_to_won_returns_what_else_changed(client, deals_on_board):
 
 def test_move_to_an_open_stage(client, deals_on_board):
     moved = move(client, deals_on_board["new"], "qualified", after_id=deals_on_board["qualified_late"])
-    assert (moved["probability"], moved["stage_changed"], moved["close_date_set"], moved["new_customer"]) == (20, True, False, None)
+    assert (moved["probability"], moved["stage_changed"], moved["close_date_set"], moved["new_customer"]) == (
+        20,
+        True,
+        False,
+        None,
+    )
     _, columns = board(client)
     assert [d["id"] for d in columns["qualified"]["deals"]] == [deals_on_board["qualified_late"], deals_on_board["new"]]
 
@@ -108,7 +126,10 @@ def test_a_move_within_its_column_returns_no_stage_change(client, engine, deals_
 
 
 def test_a_move_after_a_card_in_another_column_is_refused(client, deals_on_board):
-    reply = client.post(f"/api/deals/{deals_on_board['new']}/move", json={"stage": "proposal", "after_id": deals_on_board["negotiation"]})
+    reply = client.post(
+        f"/api/deals/{deals_on_board['new']}/move",
+        json={"stage": "proposal", "after_id": deals_on_board["negotiation"]},
+    )
     assert reply.status_code == 422
     assert "after_id" in reply.json()["errors"]
     _, columns = board(client)

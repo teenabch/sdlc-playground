@@ -31,7 +31,12 @@ const TYPE_ICON: Record<TimelineEntry['type'], { icon: ReactNode; className: str
 export function TypeIcon({ type }: { type: TimelineEntry['type'] }) {
   const { icon, className, label } = TYPE_ICON[type]
   return (
-    <span role="img" aria-label={label} title={label} className={`grid size-7 flex-none place-items-center rounded-full [&_svg]:size-3.5 ${className}`}>
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      className={`grid size-7 flex-none place-items-center rounded-full [&_svg]:size-3.5 ${className}`}
+    >
       {icon}
     </span>
   )
@@ -41,7 +46,8 @@ export function TypeIcon({ type }: { type: TimelineEntry['type'] }) {
 function sourceOf(entry: TimelineEntry, page: RecordKind): { to: string; name: string } | null {
   if (page === 'deals') return null
   if (entry.deal) return { to: `/deals/${entry.deal.id}`, name: entry.deal.name }
-  if (page === 'organizations' && entry.contact) return { to: `/contacts/${entry.contact.id}`, name: entry.contact.name }
+  if (page === 'organizations' && entry.contact)
+    return { to: `/contacts/${entry.contact.id}`, name: entry.contact.name }
   return null
 }
 
@@ -62,7 +68,12 @@ function FollowUp({ entry }: { entry: TimelineEntry }) {
   const change = (next: boolean) =>
     tick.mutate(
       { id: entry.id, done: next },
-      { onError: () => toast.error(`Couldn't mark “${entry.description}” as ${next ? 'done' : 'not done'}, so it's back as it was. Try again.`) },
+      {
+        onError: () =>
+          toast.error(
+            `Couldn't mark “${entry.description}” as ${next ? 'done' : 'not done'}, so it's back as it was. Try again.`,
+          ),
+      },
     )
   return (
     <div className="mt-2 flex items-center gap-2">
@@ -84,7 +95,12 @@ function FollowUp({ entry }: { entry: TimelineEntry }) {
   )
 }
 
-type EntryProps = { entry: TimelineEntry; page: RecordKind; onEdit: (entry: TimelineEntry) => void; onDelete: (entry: TimelineEntry) => void }
+type EntryProps = {
+  entry: TimelineEntry
+  page: RecordKind
+  onEdit: (entry: TimelineEntry) => void
+  onDelete: (entry: TimelineEntry) => void
+}
 
 function Entry({ entry, page, onEdit, onDelete }: EntryProps) {
   const source = sourceOf(entry, page)
@@ -114,7 +130,11 @@ function Entry({ entry, page, onEdit, onDelete }: EntryProps) {
           <IconButton label={`Edit ${entry.description}`} onClick={() => onEdit(entry)}>
             <Pencil />
           </IconButton>
-          <IconButton label={`Delete ${entry.description}`} onClick={() => onDelete(entry)} className="hover:text-alert-chip">
+          <IconButton
+            label={`Delete ${entry.description}`}
+            onClick={() => onDelete(entry)}
+            className="hover:text-alert-chip"
+          >
             <Trash2 />
           </IconButton>
         </div>
@@ -158,17 +178,32 @@ export function Timeline({ kind, id, logOn }: Props) {
               seen.add(key)
               return true
             })
-          if (entries.length === 0) return <EmptyState message={logOn ? 'Nothing logged yet. Log the first activity above.' : 'Nothing logged yet.'} />
+          if (entries.length === 0)
+            return (
+              <EmptyState
+                message={logOn ? 'Nothing logged yet. Log the first activity above.' : 'Nothing logged yet.'}
+              />
+            )
           return (
             <>
               <ol aria-label="Timeline entries" className="m-0 list-none divide-y divide-bg p-0">
                 {entries.map((entry) => (
-                  <Entry key={`${entry.kind}-${entry.id}`} entry={entry} page={kind} onEdit={setEditing} onDelete={setDeleting} />
+                  <Entry
+                    key={`${entry.kind}-${entry.id}`}
+                    entry={entry}
+                    page={kind}
+                    onEdit={setEditing}
+                    onDelete={setDeleting}
+                  />
                 ))}
               </ol>
               {timeline.hasNextPage && (
                 <div className="mt-3 flex justify-center">
-                  <Button variant="quiet" onClick={() => void timeline.fetchNextPage()} disabled={timeline.isFetchingNextPage}>
+                  <Button
+                    variant="quiet"
+                    onClick={() => void timeline.fetchNextPage()}
+                    disabled={timeline.isFetchingNextPage}
+                  >
                     {timeline.isFetchingNextPage ? 'Loading...' : 'Show more'}
                   </Button>
                 </div>
@@ -178,7 +213,12 @@ export function Timeline({ kind, id, logOn }: Props) {
         }}
       </QueryState>
 
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} title="Edit activity" width={560}>
+      <Dialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        title="Edit activity"
+        width={560}
+      >
         {editing && (
           <ActivityForm
             activity={{

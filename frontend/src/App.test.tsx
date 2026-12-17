@@ -16,9 +16,15 @@ describe('appRoutes', () => {
   it('shows inside the shell when a screen fails, so the app never goes blank (R11.1)', async () => {
     // React reports the error it caught; that's expected here.
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const router = createMemoryRouter(appRoutes([{ path: 'broken', element: <Broken /> }], [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }]), {
-      initialEntries: ['/broken'],
-    })
+    const router = createMemoryRouter(
+      appRoutes(
+        [{ path: 'broken', element: <Broken /> }],
+        [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }],
+      ),
+      {
+        initialEntries: ['/broken'],
+      },
+    )
     render(
       <QueryClientProvider client={createQueryClient()}>
         <RouterProvider router={router} />

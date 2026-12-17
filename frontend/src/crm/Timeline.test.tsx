@@ -16,12 +16,27 @@ const WEBSITE = { id: 5, name: 'Website rebuild' }
 const ANA = { id: 9, name: 'Ana Ruiz' }
 
 const activity = (id: number, extra: Partial<TimelineEntry> = {}): TimelineEntry => ({
-  kind: 'activity', id, at: ago(3), type: 'call', description: `Activity ${id}`, contact: null, deal: WEBSITE,
-  follow_up_date: null, follow_up_done: false, ...extra,
+  kind: 'activity',
+  id,
+  at: ago(3),
+  type: 'call',
+  description: `Activity ${id}`,
+  contact: null,
+  deal: WEBSITE,
+  follow_up_date: null,
+  follow_up_done: false,
+  ...extra,
 })
 const stageChange: TimelineEntry = {
-  kind: 'stage_change', id: 1, at: ago(4), type: 'stage_change', description: 'Moved from Proposal to Negotiation',
-  contact: null, deal: WEBSITE, from_stage: 'proposal', to_stage: 'negotiation',
+  kind: 'stage_change',
+  id: 1,
+  at: ago(4),
+  type: 'stage_change',
+  description: 'Moved from Proposal to Negotiation',
+  contact: null,
+  deal: WEBSITE,
+  from_stage: 'proposal',
+  to_stage: 'negotiation',
 }
 
 let pages: Record<number, { entries: TimelineEntry[]; has_more: boolean }>
@@ -40,7 +55,8 @@ beforeEach(() => {
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       requests.push(`${init?.method ?? 'GET'} ${url}`)
-      const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+      const json = (status: number, body: unknown) =>
+        new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
       if (init?.method === 'PATCH') await tickGate
       if (init?.method === 'PATCH') return refuseTick ? json(500, { detail: 'No.' }) : json(200, {})
       const offset = Number(new URL(url, 'http://x').searchParams.get('offset'))
@@ -63,7 +79,8 @@ function setup(kind: RecordKind = 'organizations', id = 1) {
   return userEvent.setup()
 }
 
-const entries = async () => within(await screen.findByRole('list', { name: 'Timeline entries' })).getAllByRole('listitem')
+const entries = async () =>
+  within(await screen.findByRole('list', { name: 'Timeline entries' })).getAllByRole('listitem')
 
 describe('Timeline', () => {
   it('shows each entry with its type, time, description, follow-up and the record it came from', async () => {

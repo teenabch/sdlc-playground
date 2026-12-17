@@ -9,13 +9,13 @@ Times go out in UTC with a Z, because SQLite stores them without a zone (plan ri
 
 import re
 from datetime import UTC, date, datetime
-from typing import Annotated, Literal
+from typing import Annotated
 from urllib.parse import urlsplit
 
 from fastapi.exceptions import RequestValidationError
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer
 
-from accountable.crm.tables import ACTIVITY_TYPES, STAGE_KEYS, STATUSES
+from accountable.crm.tables import ActivityType, StageKey, Status
 
 # Messages for a field that's missing or the wrong type. A validator's own message wins.
 FIELD_MESSAGES = {
@@ -84,13 +84,32 @@ def _blank_to_none(value):
 
 def _required_text(message: str):
     def check(value):
-        if value is None or (isinstance(value, str) and not value.strip()):
-            raise ValueError(message)
-        if not isinstance(value, str):
+        if not isinstance(value, str) or not value.strip():
             raise ValueError(message)
         return value.strip()
 
     return check
+
+
+def _not_null(field: str) -> BeforeValidator:
+    """Refuses a null sent for a field that can be left out of an update but can't be blank.
+
+    A field left out keeps its default of None without being checked, so this runs only
+    on a value the request actually sent.
+
+    Args:
+        field: the field's name, for its message.
+
+    Returns:
+        The validator.
+    """
+
+    def check(value):
+        if value is None:
+            raise ValueError(FIELD_MESSAGES[field])
+        return value
+
+    return BeforeValidator(check)
 
 
 SCHEME = re.compile(r"^([a-zA-Z][a-zA-Z0-9+.-]*):(.*)$", re.DOTALL)
@@ -123,9 +142,6 @@ Description = Annotated[str, BeforeValidator(_required_text(FIELD_MESSAGES["desc
 Website = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(normalize_website)]
 Value = Annotated[int, Field(ge=0)]
 Probability = Annotated[int, Field(ge=0, le=100)]
-Status = Literal[STATUSES]  # type: ignore[valid-type]
-StageKey = Literal[STAGE_KEYS]  # type: ignore[valid-type]
-ActivityType = Literal[ACTIVITY_TYPES]  # type: ignore[valid-type]
 
 
 def _to_utc(value: datetime) -> datetime:
@@ -158,7 +174,7 @@ class OrganizationCreate(Request):
 
 
 class OrganizationUpdate(Request):
-    name: Name = None  # type: ignore[assignment]
+    name: Annotated[Name | None, _not_null("name")] = None
     website: Website = None
     industry: OptionalText = None
     notes: OptionalText = None
@@ -177,11 +193,11 @@ class ContactCreate(Request):
 
 
 class ContactUpdate(Request):
-    name: Name = None  # type: ignore[assignment]
+    name: Annotated[Name | None, _not_null("name")] = None
     email: OptionalText = None
     phone: OptionalText = None
     job_title: OptionalText = None
-    status: Status = None  # type: ignore[assignment]
+    status: Annotated[Status | None, _not_null("status")] = None
     organization_id: int | None = None
 
 
@@ -199,13 +215,13 @@ class DealCreate(Request):
 
 
 class DealUpdate(Request):
-    name: Name = None  # type: ignore[assignment]
+    name: Annotated[Name | None, _not_null("name")] = None
     organization_id: int | None = None
     main_contact_id: int | None = None
-    stage: StageKey = None  # type: ignore[assignment]
-    value: Value = None  # type: ignore[assignment]
+    stage: Annotated[StageKey | None, _not_null("stage")] = None
+    value: Annotated[Value | None, _not_null("value")] = None
     probability: Probability | None = None
-    close_date: date = None  # type: ignore[assignment]
+    close_date: Annotated[date | None, _not_null("close_date")] = None
 
 
 # Activities
@@ -222,11 +238,11 @@ class ActivityCreate(Request):
 
 
 class ActivityUpdate(Request):
-    type: ActivityType = None  # type: ignore[assignment]
-    description: Description = None  # type: ignore[assignment]
-    occurred_at: TimeIn = None  # type: ignore[assignment]
+    type: Annotated[ActivityType | None, _not_null("type")] = None
+    description: Annotated[Description | None, _not_null("description")] = None
+    occurred_at: Annotated[TimeIn | None, _not_null("occurred_at")] = None
     follow_up_date: date | None = None
-    follow_up_done: bool = None  # type: ignore[assignment]
+    follow_up_done: Annotated[bool | None, _not_null("follow_up_done")] = None
     # Sent only to be refused: an activity's contact or deal can't change (R1.1).
     contact_id: int | None = None
     deal_id: int | None = None

@@ -10,13 +10,22 @@ export function organizationOptions(rows: OrganizationRow[]): PickerOption[] {
 }
 
 /** Contacts, with the chosen organization's listed first (spec, calls made). */
-export function contactOptions(rows: Contact[], organizationId: number | null, organizationName: string | null): PickerOption[] {
+export function contactOptions(
+  rows: Contact[],
+  organizationId: number | null,
+  organizationName: string | null,
+): PickerOption[] {
   const byName = [...rows].sort((a, b) => a.name.localeCompare(b.name))
   if (organizationId === null) return byName.map((c) => ({ id: c.id, label: c.name, hint: c.organization_name }))
   const theirs = byName.filter((c) => c.organization_id === organizationId)
   const others = byName.filter((c) => c.organization_id !== organizationId)
   return [
-    ...theirs.map((c) => ({ id: c.id, label: c.name, hint: c.job_title, group: `At ${organizationName ?? 'this organization'}` })),
+    ...theirs.map((c) => ({
+      id: c.id,
+      label: c.name,
+      hint: c.job_title,
+      group: `At ${organizationName ?? 'this organization'}`,
+    })),
     ...others.map((c) => ({ id: c.id, label: c.name, hint: c.organization_name, group: 'Other contacts' })),
   ]
 }
@@ -38,7 +47,11 @@ export function OrganizationPicker({ options, ...props }: PickerProps & { option
       options={options}
       noun="organization"
       renderAdd={({ name, onSaved, onCancel }) => (
-        <OrganizationForm initialName={name} onCancel={onCancel} onSaved={(o) => onSaved({ id: o.id, label: o.name, hint: o.industry })} />
+        <OrganizationForm
+          initialName={name}
+          onCancel={onCancel}
+          onSaved={(o) => onSaved({ id: o.id, label: o.name, hint: o.industry })}
+        />
       )}
     />
   )
@@ -49,7 +62,11 @@ export function ContactPicker({
   organizationId,
   onChange,
   ...props
-}: Omit<PickerProps, 'onChange'> & { options: PickerOption[]; organizationId: number | null; onChange: (id: number | null, organizationId?: number | null) => void }) {
+}: Omit<PickerProps, 'onChange'> & {
+  options: PickerOption[]
+  organizationId: number | null
+  onChange: (id: number | null, organizationId?: number | null) => void
+}) {
   return (
     <RecordPicker
       {...props}

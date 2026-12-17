@@ -4,7 +4,20 @@
 import type { ReactNode } from 'react'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const LONG_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
 
 /** "2026-03" as "Mar". */
 export const monthLabel = (month: string) => MONTHS[Number(month.slice(5, 7)) - 1]
@@ -36,13 +49,21 @@ export const quarterTicks = (max: number) => [0, max / 4, max / 2, (max * 3) / 4
 export const GRID = '#E3EAEC'
 
 /** The hover readout: the value first and strong, then what it is (dataviz, interaction). */
-export function TooltipBox({ title, rows }: { title: string; rows: { label: string; value: string; color?: string }[] }) {
+export function TooltipBox({
+  title,
+  rows,
+}: {
+  title: string
+  rows: { label: string; value: string; color?: string }[]
+}) {
   return (
     <div className="rounded-control bg-panel px-3 py-2 text-small shadow-dialog">
       <div className="mb-1 font-semibold">{title}</div>
       {rows.map((row) => (
         <div key={row.label} className="flex items-center gap-2">
-          {row.color && <span className="inline-block h-0.5 w-3 flex-none" style={{ background: row.color }} aria-hidden="true" />}
+          {row.color && (
+            <span className="inline-block h-0.5 w-3 flex-none" style={{ background: row.color }} aria-hidden="true" />
+          )}
           <span className="nums font-medium">{row.value}</span>
           <span className="text-ink-muted">{row.label}</span>
         </div>
@@ -91,5 +112,9 @@ export function FiguresTable({ caption, head, rows }: { caption: string; head: s
 
 /** A chart's designed empty state: one line in Instrument Serif, over the empty chart (R6.10). */
 export function ChartEmpty({ children }: { children: ReactNode }) {
-  return <p className="pointer-events-none absolute inset-x-0 top-1/2 m-0 -translate-y-1/2 px-6 text-center font-serif text-greeting text-ink">{children}</p>
+  return (
+    <p className="pointer-events-none absolute inset-x-0 top-1/2 m-0 -translate-y-1/2 px-6 text-center font-serif text-greeting text-ink">
+      {children}
+    </p>
+  )
 }

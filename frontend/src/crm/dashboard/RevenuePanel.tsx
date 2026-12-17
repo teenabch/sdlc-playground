@@ -2,10 +2,32 @@
 // Green area that runs to the panel's edges, under a 2px Midnight line. The current month is
 // a dashed segment marked "so far", so an unfinished month doesn't look like a fall.
 
-import { AreaRevealShape, ComposedChart, Area, CartesianGrid, Line, Tooltip, XAxis, YAxis, useChartHeight, useChartWidth, useYAxisScale, type AreaRevealShapeProps } from 'recharts'
+import {
+  AreaRevealShape,
+  ComposedChart,
+  Area,
+  CartesianGrid,
+  Line,
+  Tooltip,
+  XAxis,
+  YAxis,
+  useChartHeight,
+  useChartWidth,
+  useYAxisScale,
+  type AreaRevealShapeProps,
+} from 'recharts'
 import { axisMoney, money } from '../../lib/format'
 import type { Dashboard } from '../queries'
-import { AXIS_TICK, ChartEmpty, FiguresTable, longMonth, monthLabel, niceMax, quarterTicks, TooltipBox } from './chartParts'
+import {
+  AXIS_TICK,
+  ChartEmpty,
+  FiguresTable,
+  longMonth,
+  monthLabel,
+  niceMax,
+  quarterTicks,
+  TooltipBox,
+} from './chartParts'
 
 const INK = '#073B4C'
 
@@ -56,30 +78,95 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
         <h2 className="m-0 text-body font-semibold text-ink-muted">Revenue won, {data.range.label}</h2>
         <div className="font-mono text-hero font-medium tracking-[-1px]">{money(revenue)}</div>
         <div className="text-label text-ink-muted">
-          <span className="nums text-ink">{won_count}</span> {won_count === 1 ? 'deal' : 'deals'} won, <span className="nums text-ink">{lost_count}</span> lost
+          <span className="nums text-ink">{won_count}</span> {won_count === 1 ? 'deal' : 'deals'} won,{' '}
+          <span className="nums text-ink">{lost_count}</span> lost
         </div>
       </div>
       <div className="absolute inset-0">
-        <ComposedChart title={`Revenue won per month, ${data.range.label}`} desc="Use the left and right arrow keys to read each month. The figures are also in a table." data={rows} responsive style={{ width: '100%', height: '100%' }} margin={{ top: 118, right: 0, bottom: 30, left: 26 }}>
-          <Area dataKey="revenue" type="linear" stroke="none" fill="#06D6A0" fillOpacity={1} shape={(p: AreaRevealShapeProps) => <EdgeArea {...p} />} activeDot={false} isAnimationActive="auto" />
+        <ComposedChart
+          title={`Revenue won per month, ${data.range.label}`}
+          desc="Use the left and right arrow keys to read each month. The figures are also in a table."
+          data={rows}
+          responsive
+          style={{ width: '100%', height: '100%' }}
+          margin={{ top: 118, right: 0, bottom: 30, left: 26 }}
+        >
+          <Area
+            dataKey="revenue"
+            type="linear"
+            stroke="none"
+            fill="#06D6A0"
+            fillOpacity={1}
+            shape={(p: AreaRevealShapeProps) => <EdgeArea {...p} />}
+            activeDot={false}
+            isAnimationActive="auto"
+          />
           {/* Over the fill, grid lines and axis text are in ink: muted ink is too faint on Sea Green. */}
           <CartesianGrid vertical={false} stroke="rgb(7 59 76 / 14%)" zIndex={600} />
-          <XAxis dataKey="label" axisLine={false} tickLine={false} tick={AXIS_TICK} interval="preserveStartEnd" padding={{ left: 0, right: 0 }} tickMargin={10} />
-          <YAxis orientation="right" axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={axisMoney} width={56} ticks={quarterTicks(top)} domain={[0, top]} />
-          <Line dataKey="solid" type="linear" stroke={INK} strokeWidth={2} strokeLinejoin="round" dot={false} activeDot={{ r: 4, fill: INK, stroke: '#FFFFFF', strokeWidth: 2 }} isAnimationActive="auto" />
-          <Line dataKey="soFar" type="linear" stroke={INK} strokeWidth={2} strokeDasharray="5 4" dot={(p) => <SoFarDot key="so-far" {...p} last={last} previous={rows[last - 1]?.revenue} />} activeDot={false} isAnimationActive="auto" />
+          <XAxis
+            dataKey="label"
+            axisLine={false}
+            tickLine={false}
+            tick={AXIS_TICK}
+            interval="preserveStartEnd"
+            padding={{ left: 0, right: 0 }}
+            tickMargin={10}
+          />
+          <YAxis
+            orientation="right"
+            axisLine={false}
+            tickLine={false}
+            tick={AXIS_TICK}
+            tickFormatter={axisMoney}
+            width={56}
+            ticks={quarterTicks(top)}
+            domain={[0, top]}
+          />
+          <Line
+            dataKey="solid"
+            type="linear"
+            stroke={INK}
+            strokeWidth={2}
+            strokeLinejoin="round"
+            dot={false}
+            activeDot={{ r: 4, fill: INK, stroke: '#FFFFFF', strokeWidth: 2 }}
+            isAnimationActive="auto"
+          />
+          <Line
+            dataKey="soFar"
+            type="linear"
+            stroke={INK}
+            strokeWidth={2}
+            strokeDasharray="5 4"
+            dot={(p) => <SoFarDot key="so-far" {...p} last={last} previous={rows[last - 1]?.revenue} />}
+            activeDot={false}
+            isAnimationActive="auto"
+          />
           <Tooltip
             cursor={{ stroke: INK, strokeWidth: 1 }}
             content={({ active, payload }) => {
               const row = payload?.[0]?.payload as Row | undefined
               if (!active || !row) return null
-              return <TooltipBox title={longMonth(row.month)} rows={[{ label: row.current ? 'won so far' : 'won', value: money(row.revenue), color: INK }]} />
+              return (
+                <TooltipBox
+                  title={longMonth(row.month)}
+                  rows={[{ label: row.current ? 'won so far' : 'won', value: money(row.revenue), color: INK }]}
+                />
+              )
             }}
           />
         </ComposedChart>
       </div>
-      {revenue === 0 && <ChartEmpty>No deals won {data.range.label === 'this year' ? 'this year' : `in the ${data.range.label}`} yet.</ChartEmpty>}
-      <FiguresTable caption={`Revenue won per month, ${data.range.label}`} head={['Month', 'Revenue won']} rows={rows.map((r) => [longMonth(r.month), money(r.revenue) + (r.current ? ' so far' : '')])} />
+      {revenue === 0 && (
+        <ChartEmpty>
+          No deals won {data.range.label === 'this year' ? 'this year' : `in the ${data.range.label}`} yet.
+        </ChartEmpty>
+      )}
+      <FiguresTable
+        caption={`Revenue won per month, ${data.range.label}`}
+        head={['Month', 'Revenue won']}
+        rows={rows.map((r) => [longMonth(r.month), money(r.revenue) + (r.current ? ' so far' : '')])}
+      />
     </section>
   )
 }

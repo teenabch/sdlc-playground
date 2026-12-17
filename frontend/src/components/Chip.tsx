@@ -21,7 +21,9 @@ export function Chip({ tone = 'plain', dot, small, children, title }: Props) {
       title={title}
       className={`inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap ${small ? 'h-[18px] px-[7px] text-[11px] leading-4' : 'h-[22px] px-[9px] text-small leading-[18px]'} ${TONES[tone]}`}
     >
-      {dot && <span className="inline-block size-2 flex-none rounded-full" style={{ background: dot }} aria-hidden="true" />}
+      {dot && (
+        <span className="inline-block size-2 flex-none rounded-full" style={{ background: dot }} aria-hidden="true" />
+      )}
       {children}
     </span>
   )

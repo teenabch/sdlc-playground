@@ -31,7 +31,9 @@ def errors(reply_json):
 
 @pytest.fixture
 def org(client):
-    return post(client, "/organizations", {"name": "Northwind Ltd", "website": "northwind.example", "industry": "Logistics"})
+    return post(
+        client, "/organizations", {"name": "Northwind Ltd", "website": "northwind.example", "industry": "Logistics"}
+    )
 
 
 @pytest.fixture
@@ -40,7 +42,14 @@ def contact(client, org):
 
 
 def new_deal(client, org, **fields):
-    body = {"name": "Website rebuild", "organization_id": org["id"], "stage": "new", "value": 12500, "close_date": "2027-02-01", **fields}
+    body = {
+        "name": "Website rebuild",
+        "organization_id": org["id"],
+        "stage": "new",
+        "value": 12500,
+        "close_date": "2027-02-01",
+        **fields,
+    }
     return post(client, "/deals", body)
 
 
@@ -94,7 +103,19 @@ def test_websites_get_https_added(client, given, saved):
     assert post(client, "/organizations", {"name": "W", "website": given})["website"] == saved
 
 
-@pytest.mark.parametrize("bad", ["javascript:alert(1)", "JavaScript:alert(1)", "data:text/html,hi", "ftp://files.example", "mailto:a@b.example", "http://", "https:///x", "two words.example"])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "javascript:alert(1)",
+        "JavaScript:alert(1)",
+        "data:text/html,hi",
+        "ftp://files.example",
+        "mailto:a@b.example",
+        "http://",
+        "https:///x",
+        "two words.example",
+    ],
+)
 def test_websites_other_than_http_and_https_are_refused(client, bad):
     reply = client.post("/api/organizations", json={"name": "W", "website": bad})
     assert reply.status_code == 422
@@ -137,13 +158,26 @@ def test_an_edit_cannot_blank_a_name(client, org):
 
 @pytest.mark.parametrize("value", [-1, 12.5, "lots"])
 def test_value_is_a_whole_number_zero_or_more(client, org, value):
-    reply = client.post("/api/deals", json={"name": "D", "organization_id": org["id"], "stage": "new", "value": value, "close_date": "2027-01-01"})
+    reply = client.post(
+        "/api/deals",
+        json={"name": "D", "organization_id": org["id"], "stage": "new", "value": value, "close_date": "2027-01-01"},
+    )
     assert errors(reply.json()) == {"value": "Enter a value of zero or more, in whole dollars."}
 
 
 @pytest.mark.parametrize("probability", [-1, 101, 33.3])
 def test_probability_is_a_whole_number_from_0_to_100(client, org, probability):
-    reply = client.post("/api/deals", json={"name": "D", "organization_id": org["id"], "stage": "new", "value": 1, "probability": probability, "close_date": "2027-01-01"})
+    reply = client.post(
+        "/api/deals",
+        json={
+            "name": "D",
+            "organization_id": org["id"],
+            "stage": "new",
+            "value": 1,
+            "probability": probability,
+            "close_date": "2027-01-01",
+        },
+    )
     assert errors(reply.json()) == {"probability": "Enter a probability from 0 to 100."}
 
 
@@ -163,7 +197,9 @@ def test_a_body_that_is_not_an_object_is_refused(client):
 
 
 def test_contact_add_read_edit_delete(client, org):
-    added = post(client, "/contacts", {"name": "Ana Ruiz", "email": "ana@northwind.example", "organization_id": org["id"]})
+    added = post(
+        client, "/contacts", {"name": "Ana Ruiz", "email": "ana@northwind.example", "organization_id": org["id"]}
+    )
     assert (added["status"], added["organization_name"]) == ("lead", "Northwind Ltd")
     edited = patch(client, f"/contacts/{added['id']}", {"status": "qualified", "job_title": "CFO"})
     assert (edited["status"], edited["job_title"], edited["email"]) == ("qualified", "CFO", "ana@northwind.example")
@@ -194,7 +230,17 @@ def test_blank_links_save_as_blank_and_stay_blank(client):
 def test_a_link_to_a_missing_record_is_refused(client, org):
     reply = client.post("/api/contacts", json={"name": "X", "organization_id": 999})
     assert reply.status_code == 422 and "organization_id" in errors(reply.json())
-    reply = client.post("/api/deals", json={"name": "D", "organization_id": org["id"], "main_contact_id": 999, "stage": "new", "value": 1, "close_date": "2027-01-01"})
+    reply = client.post(
+        "/api/deals",
+        json={
+            "name": "D",
+            "organization_id": org["id"],
+            "main_contact_id": 999,
+            "stage": "new",
+            "value": 1,
+            "close_date": "2027-01-01",
+        },
+    )
     assert reply.status_code == 422 and "main_contact_id" in errors(reply.json())
 
 
@@ -232,7 +278,10 @@ def test_a_missing_record_is_404(client):
 
 
 def test_a_deal_needs_an_organization_on_create(client):
-    reply = client.post("/api/deals", json={"name": "D", "organization_id": None, "stage": "new", "value": 1, "close_date": "2027-01-01"})
+    reply = client.post(
+        "/api/deals",
+        json={"name": "D", "organization_id": None, "stage": "new", "value": 1, "close_date": "2027-01-01"},
+    )
     assert errors(reply.json()) == {"organization_id": "Choose an organization."}
 
 
@@ -252,7 +301,12 @@ def test_a_stage_change_in_the_form_follows_the_rules(client, org, contact):
     assert (moved["stage"], moved["probability"], moved["close_date"]) == ("proposal", 40, "2027-02-01")
 
     won = patch(client, f"/deals/{deal['id']}", {"stage": "won", "probability": 100, "close_date": TODAY.isoformat()})
-    assert (won["stage"], won["probability"], won["close_date"], won["expected_revenue"]) == ("won", 100, "2026-12-16", 0)
+    assert (won["stage"], won["probability"], won["close_date"], won["expected_revenue"]) == (
+        "won",
+        100,
+        "2026-12-16",
+        0,
+    )
     assert won["new_customer"] == {"id": contact["id"], "name": "Ana Ruiz"}
     assert get(client, f"/contacts/{contact['id']}")["status"] == "customer"
 
@@ -283,7 +337,10 @@ def test_a_new_main_contact_and_won_in_one_edit_makes_the_new_one_a_customer(cli
 
 def test_a_future_close_date_on_won_or_lost_is_refused(client, org):
     tomorrow = (TODAY + timedelta(days=1)).isoformat()
-    reply = client.post("/api/deals", json={"name": "D", "organization_id": org["id"], "stage": "won", "value": 1, "close_date": tomorrow})
+    reply = client.post(
+        "/api/deals",
+        json={"name": "D", "organization_id": org["id"], "stage": "won", "value": 1, "close_date": tomorrow},
+    )
     assert reply.status_code == 422 and "close_date" in errors(reply.json())
 
     deal = new_deal(client, org, stage="negotiation")
@@ -320,11 +377,17 @@ def test_a_deal_added_at_won_makes_its_contact_a_customer(client, org, contact):
 
 
 def test_activity_log_edit_delete(client, contact):
-    logged = post(client, "/activities", {"type": "call", "description": "Intro call", "contact_id": contact["id"], "follow_up_date": "2026-12-20"})
+    logged = post(
+        client,
+        "/activities",
+        {"type": "call", "description": "Intro call", "contact_id": contact["id"], "follow_up_date": "2026-12-20"},
+    )
     assert (logged["type"], logged["follow_up_done"], logged["deal_id"]) == ("call", False, None)
     done = patch(client, f"/activities/{logged['id']}", {"follow_up_done": True})
     assert done["follow_up_done"] is True and done["description"] == "Intro call"
-    undone = patch(client, f"/activities/{logged['id']}", {"follow_up_done": False, "description": "Intro call, rescheduled"})
+    undone = patch(
+        client, f"/activities/{logged['id']}", {"follow_up_done": False, "description": "Intro call, rescheduled"}
+    )
     assert (undone["follow_up_done"], undone["description"]) == (False, "Intro call, rescheduled")
     assert client.delete(f"/api/activities/{logged['id']}").status_code == 204
     assert client.delete(f"/api/activities/{logged['id']}").status_code == 404
@@ -358,7 +421,10 @@ def test_an_activitys_contact_or_deal_cannot_be_changed(client, org, contact):
         reply = client.patch(f"/api/activities/{logged['id']}", json=body)
         assert reply.status_code == 422, body
     # Sending the same link back, as an edit form might, is fine.
-    assert patch(client, f"/activities/{logged['id']}", {"contact_id": contact["id"], "description": "y"})["description"] == "y"
+    assert (
+        patch(client, f"/activities/{logged['id']}", {"contact_id": contact["id"], "description": "y"})["description"]
+        == "y"
+    )
 
 
 def test_stage_changes_have_no_edit_or_delete_route(client):
@@ -375,18 +441,34 @@ def test_list_replies_carry_their_counts_and_open_values(client, org, contact):
     new_deal(client, org, value=7000, stage="won", close_date=TODAY.isoformat())
     empty = post(client, "/organizations", {"name": "Empty Co"})
     rows = {o["id"]: o for o in get(client, "/organizations")}
-    assert (rows[org["id"]]["contact_count"], rows[org["id"]]["open_deal_count"], rows[org["id"]]["open_value"]) == (1, 2, 15000)
-    assert (rows[empty["id"]]["contact_count"], rows[empty["id"]]["open_deal_count"], rows[empty["id"]]["open_value"]) == (0, 0, 0)
+    assert (rows[org["id"]]["contact_count"], rows[org["id"]]["open_deal_count"], rows[org["id"]]["open_value"]) == (
+        1,
+        2,
+        15000,
+    )
+    assert (
+        rows[empty["id"]]["contact_count"],
+        rows[empty["id"]]["open_deal_count"],
+        rows[empty["id"]]["open_value"],
+    ) == (0, 0, 0)
 
 
 def test_deal_list_carries_names_and_expected_revenue(client, org, contact):
     new_deal(client, org, main_contact_id=contact["id"], value=12350, stage="new")
     row = get(client, "/deals")[0]
-    assert (row["organization_name"], row["main_contact_name"], row["expected_revenue"]) == ("Northwind Ltd", "Ana Ruiz", 618)
+    assert (row["organization_name"], row["main_contact_name"], row["expected_revenue"]) == (
+        "Northwind Ltd",
+        "Ana Ruiz",
+        618,
+    )
 
 
 def test_times_end_in_z(client, org, contact):
-    logged = post(client, "/activities", {"description": "x", "contact_id": contact["id"], "occurred_at": "2026-12-10T09:30:00-06:00"})
+    logged = post(
+        client,
+        "/activities",
+        {"description": "x", "contact_id": contact["id"], "occurred_at": "2026-12-10T09:30:00-06:00"},
+    )
     assert logged["occurred_at"] == "2026-12-10T15:30:00Z"
     for record in (org, contact, get(client, "/organizations")[0], get(client, "/contacts")[0]):
         assert record["created_at"].endswith("Z") and record["updated_at"].endswith("Z")
@@ -428,5 +510,8 @@ def test_a_write_is_committed(client):
 
         from accountable.crm.tables import organizations
 
-        assert conn.execute(select(organizations.c.name).where(organizations.c.id == added["id"])).scalar_one() == "Committed"
+        assert (
+            conn.execute(select(organizations.c.name).where(organizations.c.id == added["id"])).scalar_one()
+            == "Committed"
+        )
     engine.dispose()

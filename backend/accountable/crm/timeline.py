@@ -8,7 +8,7 @@ came from.
 
 from datetime import datetime
 
-from sqlalchemy import Connection, ColumnElement, String, cast, literal, null, select, union_all
+from sqlalchemy import ColumnElement, Connection, String, cast, literal, null, select, union_all
 from sqlalchemy.orm import aliased
 
 from accountable.crm.rules import STAGE_BY_KEY, to_stored
@@ -33,7 +33,9 @@ def _entries(activity_where: ColumnElement | None, stage_where: ColumnElement | 
         activities.c.deal_id,
         deal.c.name.label("deal_name"),
     ).select_from(
-        activities.outerjoin(contact, activities.c.contact_id == contact.c.id).outerjoin(deal, activities.c.deal_id == deal.c.id)
+        activities.outerjoin(contact, activities.c.contact_id == contact.c.id).outerjoin(
+            deal, activities.c.deal_id == deal.c.id
+        )
     )
     stage_rows = select(
         literal("stage_change").label("kind"),

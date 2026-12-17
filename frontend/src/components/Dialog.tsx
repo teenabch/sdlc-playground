@@ -12,13 +12,25 @@ type Props = {
   width?: number
 }
 
-/** A dialog that fades in quickly (D4.6), with the D2 shadow. Escape closes one layer at a time. */
+/** Focuses the field marked data-autofocus, if there is one, instead of the dialog's first button. */
+function focusMarkedField(event: Event) {
+  const field = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-autofocus]')
+  if (!field) return
+  event.preventDefault()
+  field.focus()
+}
+
+/**
+ * A dialog that fades in quickly (D4.6), with the D2 shadow. Escape closes one layer at a time.
+ * A form marks its first field data-autofocus to have it focused when the dialog opens.
+ */
 export function Dialog({ open, onOpenChange, title, description, children, width = 520 }: Props) {
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-40 animate-fade-in bg-ink/35" />
         <RadixDialog.Content
+          onOpenAutoFocus={focusMarkedField}
           style={{ width }}
           className="fixed top-[12vh] left-1/2 z-50 max-h-[80vh] max-w-[calc(100vw-32px)] -translate-x-1/2 animate-fade-in overflow-y-auto rounded-panel bg-panel p-6 shadow-dialog"
         >

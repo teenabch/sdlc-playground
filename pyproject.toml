@@ -15,6 +15,9 @@ dependencies = [
 dev = [
     "httpx2>=2.18.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]
 
 [build-system]
@@ -34,3 +37,25 @@ testpaths = ["backend/tests"]
 [tool.alembic]
 script_location = "%(here)s/backend/accountable/migrations"
 file_template = "%%(rev)s_%%(slug)s"
+
+[tool.ruff]
+line-length = 120
+src = ["backend"]
+
+[tool.ruff.lint]
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ty.environment]
+root = ["backend"]
+
+# Used by npm run check (npm test -- --coverage).
+[tool.coverage.run]
+source = ["accountable"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+skip_covered = true

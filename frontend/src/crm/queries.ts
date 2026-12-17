@@ -1,7 +1,14 @@
 // The CRM's API types and TanStack Query hooks. Every write invalidates every query, so
 // each screen shows the server's figures after a change (spec D8).
 
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryKey,
+} from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import type { Board, PendingMove } from './deals'
@@ -104,7 +111,14 @@ export type TimelineEntry = {
 export type TimelinePage = { entries: TimelineEntry[]; has_more: boolean }
 
 export type OrganizationInput = { name: string; website: string | null; industry: string | null; notes: string | null }
-export type ContactInput = { name: string; email: string | null; phone: string | null; job_title: string | null; status: Status; organization_id: number | null }
+export type ContactInput = {
+  name: string
+  email: string | null
+  phone: string | null
+  job_title: string | null
+  status: Status
+  organization_id: number | null
+}
 export type DealInput = {
   name: string
   organization_id: number | null
@@ -142,8 +156,10 @@ function useRead<T>(queryKey: QueryKey, path: string, enabled = true) {
 }
 
 export const useMeta = () => useRead<Meta>(keys.meta, '/meta')
-export const useOrganizations = (enabled = true) => useRead<OrganizationRow[]>(keys.organizations, '/organizations', enabled)
-export const useOrganization = (id: number) => useRead<OrganizationDetail>(keys.organization(id), `/organizations/${id}`)
+export const useOrganizations = (enabled = true) =>
+  useRead<OrganizationRow[]>(keys.organizations, '/organizations', enabled)
+export const useOrganization = (id: number) =>
+  useRead<OrganizationDetail>(keys.organization(id), `/organizations/${id}`)
 export const useContacts = (enabled = true) => useRead<Contact[]>(keys.contacts, '/contacts', enabled)
 export const useContact = (id: number) => useRead<ContactDetail>(keys.contact(id), `/contacts/${id}`)
 export const useDeals = () => useRead<Deal[]>(keys.deals, '/deals')
@@ -155,7 +171,8 @@ export const TIMELINE_PAGE = 50
 export function useTimeline(kind: RecordKind, id: number) {
   return useInfiniteQuery({
     queryKey: keys.timeline(kind, id),
-    queryFn: ({ pageParam, signal }) => api<TimelinePage>(`/${kind}/${id}/timeline?limit=${TIMELINE_PAGE}&offset=${pageParam}`, { signal }),
+    queryFn: ({ pageParam, signal }) =>
+      api<TimelinePage>(`/${kind}/${id}/timeline?limit=${TIMELINE_PAGE}&offset=${pageParam}`, { signal }),
     initialPageParam: 0,
     getNextPageParam: (last, _all, offset) => (last.has_more ? offset + TIMELINE_PAGE : undefined),
   })
@@ -195,23 +212,34 @@ export function useDeleteRecord() {
   return useMutation({
     mutationFn: deleteRecord,
     onSettled: (_result, _error, { kind, id }) =>
-      client.invalidateQueries({ predicate: (query) => refreshable(query) && !(query.queryKey[0] === kind && query.queryKey[1] === id) }),
+      client.invalidateQueries({
+        predicate: (query) => refreshable(query) && !(query.queryKey[0] === kind && query.queryKey[1] === id),
+      }),
   })
 }
 
 export const saveOrganization = ({ id, values }: { id?: number; values: OrganizationInput }) =>
-  id ? api<Organization>(`/organizations/${id}`, { method: 'PATCH', body: values }) : api<Organization>('/organizations', { method: 'POST', body: values })
+  id
+    ? api<Organization>(`/organizations/${id}`, { method: 'PATCH', body: values })
+    : api<Organization>('/organizations', { method: 'POST', body: values })
 
 export const saveContact = ({ id, values }: { id?: number; values: ContactInput }) =>
-  id ? api<Contact>(`/contacts/${id}`, { method: 'PATCH', body: values }) : api<Contact>('/contacts', { method: 'POST', body: values })
+  id
+    ? api<Contact>(`/contacts/${id}`, { method: 'PATCH', body: values })
+    : api<Contact>('/contacts', { method: 'POST', body: values })
 
 export const saveDeal = ({ id, values }: { id?: number; values: DealInput }) =>
-  id ? api<DealSaved>(`/deals/${id}`, { method: 'PATCH', body: values }) : api<DealSaved>('/deals', { method: 'POST', body: values })
+  id
+    ? api<DealSaved>(`/deals/${id}`, { method: 'PATCH', body: values })
+    : api<DealSaved>('/deals', { method: 'POST', body: values })
 
-export const deleteRecord = ({ kind, id }: { kind: RecordKind | 'activities'; id: number }) => api<void>(`/${kind}/${id}`, { method: 'DELETE' })
+export const deleteRecord = ({ kind, id }: { kind: RecordKind | 'activities'; id: number }) =>
+  api<void>(`/${kind}/${id}`, { method: 'DELETE' })
 
 export const saveActivity = ({ id, values }: { id?: number; values: ActivityInput }) =>
-  id ? api<Activity>(`/activities/${id}`, { method: 'PATCH', body: values }) : api<Activity>('/activities', { method: 'POST', body: values })
+  id
+    ? api<Activity>(`/activities/${id}`, { method: 'PATCH', body: values })
+    : api<Activity>('/activities', { method: 'POST', body: values })
 
 /**
  * Marks a follow-up done or undone. The tick shows at once from the mutation's variables, and
@@ -221,7 +249,8 @@ export const saveActivity = ({ id, values }: { id?: number; values: ActivityInpu
 export function useFollowUpTick() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, done }: { id: number; done: boolean }) => api<Activity>(`/activities/${id}`, { method: 'PATCH', body: { follow_up_done: done } }),
+    mutationFn: ({ id, done }: { id: number; done: boolean }) =>
+      api<Activity>(`/activities/${id}`, { method: 'PATCH', body: { follow_up_done: done } }),
     onSettled: () => client.invalidateQueries({ predicate: refreshable }),
   })
 }
@@ -241,6 +270,10 @@ export function usePipeline() {
 
 type TrackedMove = { key: number; move: PendingMove; savedAt: number | null }
 
+/** True while a move is drawn: not saved yet, or saved after the last read started. */
+const stillNeeded = (t: TrackedMove, lastRead: number | undefined) =>
+  t.savedAt === null || lastRead === undefined || t.savedAt > lastRead
+
 /**
  * Card moves (R5.10, plan risk 4). Moves share one mutation scope, so they're sent one at a
  * time, in order. Reads of the board and the deals are cancelled before each move, so an
@@ -254,27 +287,33 @@ export function useMoveDeal(lastRead: number | undefined) {
   const client = useQueryClient()
   const [tracked, setTracked] = useState<TrackedMove[]>([])
   const counter = useRef(0)
+  const lastReadRef = useRef(lastRead)
+  useEffect(() => {
+    lastReadRef.current = lastRead
+  })
   const mutation = useMutation({
     scope: { id: 'board-moves' },
     mutationFn: async (move: PendingMove) => {
-      const moved = await api<Moved>(`/deals/${move.dealId}/move`, { method: 'POST', body: { stage: move.stage, after_id: move.afterId } })
+      const moved = await api<Moved>(`/deals/${move.dealId}/move`, {
+        method: 'POST',
+        body: { stage: move.stage, after_id: move.afterId },
+      })
       return { moved, savedAt: performance.now() }
     },
-    onMutate: () => Promise.all([client.cancelQueries({ queryKey: keys.pipeline }), client.cancelQueries({ queryKey: keys.deals })]),
+    onMutate: () =>
+      Promise.all([client.cancelQueries({ queryKey: keys.pipeline }), client.cancelQueries({ queryKey: keys.deals })]),
     onSettled: () => void client.invalidateQueries({ predicate: refreshable }),
   })
   const { mutateAsync } = mutation
 
-  // A read that started after a move was saved includes it, so the move can go.
-  useEffect(() => {
-    if (lastRead === undefined) return
-    setTracked((list) => (list.some((t) => t.savedAt !== null && t.savedAt <= lastRead) ? list.filter((t) => t.savedAt === null || t.savedAt > lastRead) : list))
-  }, [lastRead])
-
   const move = useCallback(
     async (next: PendingMove): Promise<Moved> => {
       const key = ++counter.current
-      setTracked((list) => [...list, { key, move: next, savedAt: null }])
+      // Moves the last read already includes are dropped as the next one starts.
+      setTracked((list) => [
+        ...list.filter((t) => stillNeeded(t, lastReadRef.current)),
+        { key, move: next, savedAt: null },
+      ])
       try {
         const { moved, savedAt } = await mutateAsync(next)
         setTracked((list) => list.map((t) => (t.key === key ? { ...t, savedAt } : t)))
@@ -287,7 +326,7 @@ export function useMoveDeal(lastRead: number | undefined) {
     [mutateAsync],
   )
 
-  const moves = useMemo(() => tracked.filter((t) => t.savedAt === null || lastRead === undefined || t.savedAt > lastRead).map((t) => t.move), [tracked, lastRead])
+  const moves = useMemo(() => tracked.filter((t) => stillNeeded(t, lastRead)).map((t) => t.move), [tracked, lastRead])
   return { move, moves }
 }
 

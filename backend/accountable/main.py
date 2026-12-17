@@ -1,7 +1,7 @@
 """The FastAPI app: security checks, startup, and one router per business area."""
 
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -46,15 +46,13 @@ class JsonOnlyMiddleware:
                         "headers": [(b"content-type", b"application/json")],
                     }
                 )
-                await send(
-                    {"type": "http.response.body", "body": b'{"detail":"Send the request body as JSON."}'}
-                )
+                await send({"type": "http.response.body", "body": b'{"detail":"Send the request body as JSON."}'})
                 return
         await self.app(scope, receive, send)
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     # A bare `cli serve` also works: a new database is built and filled, an old one migrated.
     path = db.db_path()
     db.ensure_database(path, fill_sample)
@@ -78,13 +76,18 @@ async def on_field_errors(_request: Request, exc: FieldErrors) -> JSONResponse:
 
 def create_app() -> FastAPI:
     # No docs pages: they load scripts from a CDN, and the app loads nothing from outside.
-    app = FastAPI(title="Accountable", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app = FastAPI(
+        title="Accountable",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        lifespan=lifespan,
+        # A 422 reply has a message for each field, as {"detail", "errors": {field: message}}.
+        exception_handlers={RequestValidationError: on_validation_error, FieldErrors: on_field_errors},
+    )
     # Added last runs first: the host check comes before anything else.
     app.add_middleware(JsonOnlyMiddleware)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
-    # A 422 reply has a message for each field, as {"detail", "errors": {field: message}}.
-    app.add_exception_handler(RequestValidationError, on_validation_error)
-    app.add_exception_handler(FieldErrors, on_field_errors)
     app.include_router(crm_router, prefix="/api")
     if os.environ.get("ACCOUNTABLE_TEST") == "1":
         # Only for the end-to-end tests, which run on a database of their own.

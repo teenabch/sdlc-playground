@@ -6,6 +6,7 @@ record. Times are stored in UTC without a time zone; the API adds the Z.
 """
 
 from datetime import UTC, datetime
+from typing import Literal, get_args
 
 from sqlalchemy import (
     Boolean,
@@ -23,9 +24,12 @@ from sqlalchemy import (
 
 from accountable.db import metadata
 
-STATUSES = ("lead", "qualified", "customer")
-STAGE_KEYS = ("new", "qualified", "proposal", "negotiation", "won", "lost")
-ACTIVITY_TYPES = ("note", "call", "email")
+Status = Literal["lead", "qualified", "customer"]
+StageKey = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
+ActivityType = Literal["note", "call", "email"]
+STATUSES: tuple[str, ...] = get_args(Status)
+STAGE_KEYS: tuple[str, ...] = get_args(StageKey)
+ACTIVITY_TYPES: tuple[str, ...] = get_args(ActivityType)
 
 
 def utc_now() -> datetime:

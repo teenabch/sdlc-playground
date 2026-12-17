@@ -18,8 +18,18 @@ import {
   useSensors,
   type Announcements,
   type DragMoveEvent,
+  type KeyboardCoordinateGetter,
 } from '@dnd-kit/core'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react'
 import { STAGES, type Board as BoardData, type Card, type PendingMove } from '../deals'
 import type { StageKey } from '../queries'
 import { BoardColumn, CARD_GAP } from './BoardColumn'
@@ -60,7 +70,9 @@ export function Board({ board, onMove, onAdd, onOpen }: Props) {
   const justDropped = useRef(false)
   const focusAfterDrop = useRef<{ id: number; stage: StageKey } | null>(null)
   const boardRef = useRef(board)
-  boardRef.current = board
+  useLayoutEffect(() => {
+    boardRef.current = board
+  })
 
   const moveSlot = useCallback((next: Place) => {
     const current = placeRef.current
@@ -82,16 +94,21 @@ export function Board({ board, onMove, onAdd, onOpen }: Props) {
     return { x: column.left, y: column.top + slotTop(p.index, column.boxes, CARD_GAP) - column.element.scrollTop }
   }, [])
 
-  const coordinateGetter = useMemo(
-    () =>
+  // Built on each key press, since its layout reads the refs, which render mustn't.
+  const coordinateGetter = useCallback<KeyboardCoordinateGetter>(
+    (event, args) =>
       boardCoordinateGetter({
         order: ORDER,
         place: () => placeRef.current,
-        counts: () => Object.fromEntries(ORDER.map((s) => [s, measured.current.get(s)?.boxes.length ?? 0])) as Record<StageKey, number>,
+        counts: () =>
+          Object.fromEntries(ORDER.map((s) => [s, measured.current.get(s)?.boxes.length ?? 0])) as Record<
+            StageKey,
+            number
+          >,
         // The slot moves, and the effect below draws the card over it. dnd-kit is told nothing moved.
         pointFor: () => null,
         moveTo: moveSlot,
-      }),
+      })(event, args),
     [moveSlot],
   )
   const pointer = useMemo(() => ({ activationConstraint: { distance: 6 } }), [])
@@ -103,7 +120,10 @@ export function Board({ board, onMove, onAdd, onOpen }: Props) {
     const current = boardRef.current
     const column = current.columns.find((c) => c.deals.some((d) => d.id === id))
     const card = column?.deals.find((d) => d.id === id)
-    const node = id === null ? null : containers.current.get(column?.stage ?? 'new')?.querySelector<HTMLElement>(`[data-deal-id="${id}"]`)
+    const node =
+      id === null
+        ? null
+        : containers.current.get(column?.stage ?? 'new')?.querySelector<HTMLElement>(`[data-deal-id="${id}"]`)
     if (!column || !card || !node) return
     const rect = node.getBoundingClientRect()
     // Measure each column once, as it will be with the dragged card taken out.
@@ -142,8 +162,12 @@ export function Board({ board, onMove, onAdd, onOpen }: Props) {
     const column = measured.current.get(stage)
     if (!column) return
     const pointerY = (event.activatorEvent as PointerEvent).clientY + event.delta.y
-    const open = placeRef.current?.stage === stage ? { index: placeRef.current.index, height: slotHeight(current, stage) } : null
-    moveSlot({ stage, index: dropIndex(pointerY - column.top + column.element.scrollTop, column.boxes, open, CARD_GAP) })
+    const open =
+      placeRef.current?.stage === stage ? { index: placeRef.current.index, height: slotHeight(current, stage) } : null
+    moveSlot({
+      stage,
+      index: dropIndex(pointerY - column.top + column.element.scrollTop, column.boxes, open, CARD_GAP),
+    })
   }
 
   const finish = (dropped: boolean) => {
@@ -158,9 +182,12 @@ export function Board({ board, onMove, onAdd, onOpen }: Props) {
     setTimeout(() => (justDropped.current = false))
     // The dragged card was taken out of its column, so a keyboard user's focus goes back to it
     // wherever it lands.
-    if (current?.keyboard) focusAfterDrop.current = { id: current.card.id, stage: dropped && target ? target.stage : current.origin.stage }
+    if (current?.keyboard)
+      focusAfterDrop.current = { id: current.card.id, stage: dropped && target ? target.stage : current.origin.stage }
     if (!dropped || !current || !target) return
-    const columns = Object.fromEntries(ORDER.map((s) => [s, (measured.current.get(s)?.boxes ?? []).map((b) => b.id)])) as Record<StageKey, number[]>
+    const columns = Object.fromEntries(
+      ORDER.map((s) => [s, (measured.current.get(s)?.boxes ?? []).map((b) => b.id)]),
+    ) as Record<StageKey, number[]>
     const next = moveFor(current.card.id, current.origin, target, columns)
     if (next) onMove(next, current.card)
   }
@@ -170,7 +197,8 @@ export function Board({ board, onMove, onAdd, onOpen }: Props) {
     if (!drag?.keyboard || !place || !layer.current) return
     document.querySelector('[data-slot]')?.scrollIntoView({ block: 'nearest' })
     const point = pointFor(place)
-    if (point) layer.current.style.transform = `translate(${point.x - drag.rect.left}px, ${point.y - drag.rect.top}px) rotate(-2deg)`
+    if (point)
+      layer.current.style.transform = `translate(${point.x - drag.rect.left}px, ${point.y - drag.rect.top}px) rotate(-2deg)`
   }, [drag, place, pointFor])
 
   // Waits for the card to be drawn in the column it landed in.
@@ -192,7 +220,8 @@ export function Board({ board, onMove, onAdd, onOpen }: Props) {
 
   const name = () => dragRef.current?.card.name ?? 'the deal'
   const announcements: Announcements = {
-    onDragStart: () => `Picked up ${name()}. Use the arrow keys to move it, Space to drop it, or Escape to put it back.`,
+    onDragStart: () =>
+      `Picked up ${name()}. Use the arrow keys to move it, Space to drop it, or Escape to put it back.`,
     onDragOver: () => undefined,
     onDragMove: () => undefined,
     onDragEnd: () => `Dropped ${name()}.`,
@@ -212,7 +241,10 @@ export function Board({ board, onMove, onAdd, onOpen }: Props) {
         // dnd-kit would focus the column's first card; the effect above focuses the dragged one.
         restoreFocus: false,
         announcements,
-        screenReaderInstructions: { draggable: 'Press Enter to open this deal. Press Space to pick it up, the arrow keys to move it, and Space again to drop it.' },
+        screenReaderInstructions: {
+          draggable:
+            'Press Enter to open this deal. Press Space to pick it up, the arrow keys to move it, and Space again to drop it.',
+        },
       }}
     >
       <div
@@ -225,7 +257,11 @@ export function Board({ board, onMove, onAdd, onOpen }: Props) {
           <BoardColumn
             key={column.stage}
             column={column}
-            slot={drag && place?.stage === column.stage ? { index: place.index, height: slotHeight(drag, column.stage) } : null}
+            slot={
+              drag && place?.stage === column.stage
+                ? { index: place.index, height: slotHeight(drag, column.stage) }
+                : null
+            }
             hiddenId={drag && drag.origin.stage === column.stage ? drag.card.id : null}
             onAdd={onAdd}
             registerCards={registerCards}

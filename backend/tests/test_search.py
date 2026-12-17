@@ -1,7 +1,6 @@
 """Spec R7: the top bar's search."""
 
 import pytest
-
 from factories import add_contact, add_deal, add_organization
 
 

@@ -23,7 +23,9 @@ const SECTION = {
 
 /** "This deal no longer exists", with a link back to its section (R3.6). */
 export function RecordMissing({ noun }: { noun: keyof typeof SECTION }) {
-  return <NotFound message={`This ${noun} no longer exists.`} backTo={SECTION[noun].to} backLabel={SECTION[noun].label} />
+  return (
+    <NotFound message={`This ${noun} no longer exists.`} backTo={SECTION[noun].to} backLabel={SECTION[noun].label} />
+  )
 }
 
 export const isMissing = (error: unknown) => error instanceof NotFoundError
@@ -38,7 +40,17 @@ export function RecordBody({ side, timeline }: { side: ReactNode; timeline: Reac
   )
 }
 
-export function Panel({ title, count, action, children }: { title: string; count?: number; action?: ReactNode; children: ReactNode }) {
+export function Panel({
+  title,
+  count,
+  action,
+  children,
+}: {
+  title: string
+  count?: number
+  action?: ReactNode
+  children: ReactNode
+}) {
   return (
     <section aria-label={title} className="rounded-panel bg-panel px-5 py-[18px]">
       <div className="mb-2 flex min-h-8 items-center gap-2.5">
@@ -94,7 +106,11 @@ export function ContactRow({ contact }: { contact: Contact }) {
   return (
     <li className="flex min-w-0 items-center gap-2 border-b border-bg py-2 last:border-b-0">
       <div className="min-w-0 flex-1">
-        <Link to={`/contacts/${contact.id}`} className="block truncate font-semibold hover:underline" title={contact.name}>
+        <Link
+          to={`/contacts/${contact.id}`}
+          className="block truncate font-semibold hover:underline"
+          title={contact.name}
+        >
           {contact.name}
         </Link>
         {contact.job_title && (

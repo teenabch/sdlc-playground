@@ -26,7 +26,13 @@ export function Button({ variant = 'primary', icon, className = '', children, ty
 }
 
 /** An icon-only button. The label is for screen readers and the browser's tooltip. */
-export function IconButton({ label, children, className = '', type = 'button', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+export function IconButton({
+  label,
+  children,
+  className = '',
+  type = 'button',
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
     <button
       type={type}

@@ -16,7 +16,11 @@ const OPTIONS: PickerOption[] = [
 function AddOrganization({ name, onSaved, onCancel }: AddProps) {
   const [value, setValue] = useState(name)
   return (
-    <FormFrame submitLabel="Save organization" onCancel={onCancel} onSubmit={async () => onSaved({ id: 99, label: value })}>
+    <FormFrame
+      submitLabel="Save organization"
+      onCancel={onCancel}
+      onSubmit={async () => onSaved({ id: 99, label: value })}
+    >
       <TextInput aria-label="Organization name" value={value} onChange={(e) => setValue(e.target.value)} />
     </FormFrame>
   )

@@ -54,7 +54,12 @@ export function Shell({ nav, search }: Props) {
                 <>
                   <Icon className="size-[18px] opacity-85" aria-hidden="true" />
                   {label}
-                  {isActive && <span className="absolute top-1/2 right-3 size-[7px] -translate-y-1/2 rounded-full bg-primary" aria-hidden="true" />}
+                  {isActive && (
+                    <span
+                      className="absolute top-1/2 right-3 size-[7px] -translate-y-1/2 rounded-full bg-primary"
+                      aria-hidden="true"
+                    />
+                  )}
                 </>
               )}
             </NavLink>

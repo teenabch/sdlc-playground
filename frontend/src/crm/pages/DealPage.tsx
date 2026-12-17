@@ -32,7 +32,6 @@ function DealView({ id }: { id: number }) {
   return <QueryState query={deal}>{(data) => <DealDetail deal={data} />}</QueryState>
 }
 
-
 function DealDetail({ deal }: { deal: Deal }) {
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
@@ -71,13 +70,19 @@ function DealDetail({ deal }: { deal: Deal }) {
                 {
                   label: 'Expected revenue',
                   // Expected revenue counts open deals only.
-                  value: open ? <span className="nums">{money(deal.expected_revenue)}</span> : <span className="text-ink-muted">Closed, so not counted</span>,
+                  value: open ? (
+                    <span className="nums">{money(deal.expected_revenue)}</span>
+                  ) : (
+                    <span className="text-ink-muted">Closed, so not counted</span>
+                  ),
                 },
                 {
                   label: open ? 'Expected close date' : 'Closed on',
                   value: (
                     <span className="inline-flex items-center gap-2">
-                      <span className={`nums ${deal.is_late ? 'font-semibold text-alert-chip' : ''}`}>{date(deal.close_date)}</span>
+                      <span className={`nums ${deal.is_late ? 'font-semibold text-alert-chip' : ''}`}>
+                        {date(deal.close_date)}
+                      </span>
                       {deal.is_late && <LateChip />}
                     </span>
                   ),

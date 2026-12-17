@@ -34,7 +34,12 @@ export function OrganizationForm({ organization, initialName = '', onSaved, onCa
     try {
       const saved = await save.mutateAsync({
         id: organization?.id,
-        values: { name: values.name.trim(), website: blankToNull(values.website), industry: blankToNull(values.industry), notes: blankToNull(values.notes) },
+        values: {
+          name: values.name.trim(),
+          website: blankToNull(values.website),
+          industry: blankToNull(values.industry),
+          notes: blankToNull(values.notes),
+        },
       })
       onSaved(saved)
     } catch (error) {
@@ -46,18 +51,40 @@ export function OrganizationForm({ organization, initialName = '', onSaved, onCa
     <FormFrame onSubmit={submit} onCancel={onCancel} submitLabel="Save organization" error={formError}>
       <Field label="Name" required error={errors.name?.message}>
         {({ id, describedBy, invalid }) => (
-          <TextInput id={id} aria-describedby={describedBy} aria-invalid={invalid} autoFocus {...register('name', { validate: (v) => v.trim() !== '' || 'Enter a name.' })} />
+          <TextInput
+            id={id}
+            aria-describedby={describedBy}
+            aria-invalid={invalid}
+            data-autofocus
+            {...register('name', { validate: (v) => v.trim() !== '' || 'Enter a name.' })}
+          />
         )}
       </Field>
       <Field label="Website" error={errors.website?.message}>
-        {({ id, describedBy, invalid }) => <TextInput id={id} aria-describedby={describedBy} aria-invalid={invalid} placeholder="www.example.com" {...register('website', { validate: (v) => websiteProblem(v) ?? true })} />}
+        {({ id, describedBy, invalid }) => (
+          <TextInput
+            id={id}
+            aria-describedby={describedBy}
+            aria-invalid={invalid}
+            placeholder="www.example.com"
+            {...register('website', { validate: (v) => websiteProblem(v) ?? true })}
+          />
+        )}
       </Field>
       <Field label="Industry" error={errors.industry?.message}>
         {({ id, describedBy, invalid }) => (
           <>
-            <TextInput id={id} aria-describedby={describedBy} aria-invalid={invalid} list={`${id}-industries`} {...register('industry')} />
+            <TextInput
+              id={id}
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+              list={`${id}-industries`}
+              {...register('industry')}
+            />
             <datalist id={`${id}-industries`}>
-              {meta.data?.industries.map((industry) => <option key={industry} value={industry} />)}
+              {meta.data?.industries.map((industry) => (
+                <option key={industry} value={industry} />
+              ))}
             </datalist>
           </>
         )}

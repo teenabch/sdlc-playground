@@ -10,7 +10,13 @@ import { QueryState } from '../../components/QueryState'
 import { money } from '../../lib/format'
 import { organizationDeleteText } from '../deleteText'
 import { OrganizationForm } from '../forms/OrganizationForm'
-import { useDeleteImpact, useDeleteRecord, useOrganizations, type OrganizationImpact, type OrganizationRow } from '../queries'
+import {
+  useDeleteImpact,
+  useDeleteRecord,
+  useOrganizations,
+  type OrganizationImpact,
+  type OrganizationRow,
+} from '../queries'
 
 const columns: TableColumn<OrganizationRow>[] = [
   { id: 'name', header: 'Name', sortValue: (o) => o.name },
@@ -21,7 +27,13 @@ const columns: TableColumn<OrganizationRow>[] = [
     sortValue: (o) => o.website ?? undefined,
     cell: (o) =>
       o.website ? (
-        <a href={o.website} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="text-primary-text underline-offset-2 hover:underline">
+        <a
+          href={o.website}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="text-primary-text underline-offset-2 hover:underline"
+        >
           {o.website.replace(/^https?:\/\//i, '').replace(/\/$/, '')}
         </a>
       ) : (
@@ -30,7 +42,13 @@ const columns: TableColumn<OrganizationRow>[] = [
   },
   { id: 'contacts', header: 'Contacts', sortValue: (o) => o.contact_count, numeric: true },
   { id: 'open_deals', header: 'Open deals', sortValue: (o) => o.open_deal_count, numeric: true },
-  { id: 'open_value', header: 'Open value', sortValue: (o) => o.open_value, numeric: true, cell: (o) => money(o.open_value) },
+  {
+    id: 'open_value',
+    header: 'Open value',
+    sortValue: (o) => o.open_value,
+    numeric: true,
+    cell: (o) => money(o.open_value),
+  },
 ]
 
 export function OrganizationsPage() {
@@ -69,7 +87,11 @@ export function OrganizationsPage() {
         )}
       </QueryState>
 
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} title={editing === 'new' ? 'Add organization' : 'Edit organization'}>
+      <Dialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        title={editing === 'new' ? 'Add organization' : 'Edit organization'}
+      >
         {editing !== null && (
           <OrganizationForm
             organization={editing === 'new' ? undefined : editing}

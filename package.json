@@ -13,12 +13,17 @@
     "dev": "node scripts/dev.mjs",
     "seed": "node scripts/data.mjs seed",
     "empty": "node scripts/data.mjs empty",
-    "test": "node scripts/test.mjs"
+    "test": "node scripts/test.mjs",
+    "check": "node scripts/check.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "format": "prettier --write frontend && uv run --no-sync ruff format backend"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
+    "prettier": "^3.10.3",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

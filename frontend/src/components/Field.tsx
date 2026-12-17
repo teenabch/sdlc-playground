@@ -1,5 +1,11 @@
 import { Label } from 'radix-ui'
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react'
 
 const CONTROL =
   'block w-full rounded-control bg-bg px-3 text-body text-ink placeholder:text-ink-muted/80 aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-alert-chip'

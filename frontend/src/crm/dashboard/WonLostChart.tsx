@@ -2,7 +2,17 @@
 // 4px rounded tops. The current month is a lighter tint, marked "so far". A month with none
 // shows a 2px stub, so a zero reads as zero rather than as missing.
 
-import { Bar, BarChart, CartesianGrid, LabelList, Tooltip, XAxis, YAxis, usePlotArea, type BarShapeProps } from 'recharts'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  Tooltip,
+  XAxis,
+  YAxis,
+  usePlotArea,
+  type BarShapeProps,
+} from 'recharts'
 import type { Dashboard } from '../queries'
 import { AXIS_TICK, ChartEmpty, FiguresTable, GRID, longMonth, monthLabel, TooltipBox } from './chartParts'
 
@@ -18,7 +28,12 @@ function MonthBar(colors: typeof WON) {
     const base = y + height
     if (height <= 0) return <rect x={x} y={base - 2} width={width} height={2} rx={1} fill={GRID} />
     const r = Math.min(4, width / 2, height)
-    return <path d={`M${x},${base} V${y + r} q0,-${r} ${r},-${r} h${width - 2 * r} q${r},0 ${r},${r} V${base} Z`} fill={fill} />
+    return (
+      <path
+        d={`M${x},${base} V${y + r} q0,-${r} ${r},-${r} h${width - 2 * r} q${r},0 ${r},${r} V${base} Z`}
+        fill={fill}
+      />
+    )
   }
 }
 const WonBar = MonthBar(WON)
@@ -32,7 +47,12 @@ function SoFar(props: { x?: number | string; width?: number | string; index?: nu
   // The label sits over the pair of bars, which starts at the Won bar.
   const cx = Number(x) + Number(width) + 1
   return (
-    <text x={cx} y={plot.y - 6} textAnchor="middle" style={{ fill: 'var(--color-ink)', fontSize: 11, fontFamily: 'var(--font-sans)' }}>
+    <text
+      x={cx}
+      y={plot.y - 6}
+      textAnchor="middle"
+      style={{ fill: 'var(--color-ink)', fontSize: 11, fontFamily: 'var(--font-sans)' }}
+    >
       so far
     </text>
   )
@@ -55,7 +75,10 @@ export function WonLostChart({ data }: { data: Dashboard }) {
   const everyOther = rows.length > 6
 
   return (
-    <section aria-label="Deals won and lost" className="flex min-h-0 min-w-0 flex-col rounded-panel bg-panel px-5 pt-[18px] pb-3">
+    <section
+      aria-label="Deals won and lost"
+      className="flex min-h-0 min-w-0 flex-col rounded-panel bg-panel px-5 pt-[18px] pb-3"
+    >
       <div className="mb-1 flex items-baseline gap-2.5">
         <h2 className="m-0 text-section font-semibold">Deals won and lost</h2>
         <div className="ml-auto flex gap-3.5 text-small text-ink-muted" aria-hidden="true">
@@ -70,10 +93,36 @@ export function WonLostChart({ data }: { data: Dashboard }) {
         </div>
       </div>
       <div className="relative min-h-0 flex-1">
-        <BarChart title={`Deals won and lost per month, ${data.range.label}`} desc="Use the left and right arrow keys to read each month. The figures are also in a table." data={rows} responsive style={{ width: '100%', height: '100%' }} margin={{ top: 22, right: 0, bottom: 0, left: 0 }} barGap={2} barSize={10}>
+        <BarChart
+          title={`Deals won and lost per month, ${data.range.label}`}
+          desc="Use the left and right arrow keys to read each month. The figures are also in a table."
+          data={rows}
+          responsive
+          style={{ width: '100%', height: '100%' }}
+          margin={{ top: 22, right: 0, bottom: 0, left: 0 }}
+          barGap={2}
+          barSize={10}
+        >
           <CartesianGrid vertical={false} stroke={GRID} />
-          <XAxis dataKey="label" axisLine={false} tickLine={false} tick={AXIS_TICK} interval={0} tickFormatter={(label: string, i: number) => (everyOther && (rows.length - 1 - i) % 2 ? '' : label)} tickMargin={6} />
-          <YAxis orientation="right" axisLine={false} tickLine={false} tick={AXIS_TICK} width={28} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} allowDecimals={false} />
+          <XAxis
+            dataKey="label"
+            axisLine={false}
+            tickLine={false}
+            tick={AXIS_TICK}
+            interval={0}
+            tickFormatter={(label: string, i: number) => (everyOther && (rows.length - 1 - i) % 2 ? '' : label)}
+            tickMargin={6}
+          />
+          <YAxis
+            orientation="right"
+            axisLine={false}
+            tickLine={false}
+            tick={AXIS_TICK}
+            width={28}
+            ticks={ticks}
+            domain={[0, ticks[ticks.length - 1]]}
+            allowDecimals={false}
+          />
           <Tooltip
             cursor={{ fill: 'rgb(7 59 76 / 5%)' }}
             content={({ active, payload }) => {
@@ -97,7 +146,11 @@ export function WonLostChart({ data }: { data: Dashboard }) {
         </BarChart>
         {empty && <ChartEmpty>No deals won or lost in this range yet.</ChartEmpty>}
       </div>
-      <FiguresTable caption={`Deals won and lost per month, ${data.range.label}`} head={['Month', 'Won', 'Lost']} rows={rows.map((r) => [longMonth(r.month) + (r.current ? ' (so far)' : ''), r.won, r.lost])} />
+      <FiguresTable
+        caption={`Deals won and lost per month, ${data.range.label}`}
+        head={['Month', 'Won', 'Lost']}
+        rows={rows.map((r) => [longMonth(r.month) + (r.current ? ' (so far)' : ''), r.won, r.lost])}
+      />
     </section>
   )
 }

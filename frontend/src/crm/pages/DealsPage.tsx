@@ -16,12 +16,35 @@ import { useDeals, useDeleteImpact, useDeleteRecord, type Deal, type DealImpact,
 
 const columns: TableColumn<Deal>[] = [
   { id: 'name', header: 'Name', sortValue: (d) => d.name },
-  { id: 'organization', header: 'Organization', sortValue: (d) => d.organization_name ?? undefined, cell: (d) => d.organization_name ?? <None /> },
-  { id: 'contact', header: 'Main contact', sortValue: (d) => d.main_contact_name ?? undefined, cell: (d) => d.main_contact_name ?? <None /> },
+  {
+    id: 'organization',
+    header: 'Organization',
+    sortValue: (d) => d.organization_name ?? undefined,
+    cell: (d) => d.organization_name ?? <None />,
+  },
+  {
+    id: 'contact',
+    header: 'Main contact',
+    sortValue: (d) => d.main_contact_name ?? undefined,
+    cell: (d) => d.main_contact_name ?? <None />,
+  },
   // Stage sorts in pipeline order (spec, calls made).
-  { id: 'stage', header: 'Stage', width: 'w-32', sortValue: (d) => STAGE_ORDER[d.stage], cell: (d) => <StageChip stage={d.stage} /> },
+  {
+    id: 'stage',
+    header: 'Stage',
+    width: 'w-32',
+    sortValue: (d) => STAGE_ORDER[d.stage],
+    cell: (d) => <StageChip stage={d.stage} />,
+  },
   { id: 'value', header: 'Value', sortValue: (d) => d.value, numeric: true, cell: (d) => money(d.value) },
-  { id: 'probability', header: 'Probability', width: 'w-24', sortValue: (d) => d.probability, numeric: true, cell: (d) => `${d.probability}%` },
+  {
+    id: 'probability',
+    header: 'Probability',
+    width: 'w-24',
+    sortValue: (d) => d.probability,
+    numeric: true,
+    cell: (d) => `${d.probability}%`,
+  },
   {
     id: 'expected',
     header: 'Expected revenue',
@@ -38,7 +61,9 @@ const columns: TableColumn<Deal>[] = [
     sortValue: (d) => d.close_date,
     cell: (d) => (
       <span className="inline-flex items-center gap-2 whitespace-nowrap">
-        <span className={`nums text-number ${d.is_late ? 'font-semibold text-alert-chip' : ''}`}>{date(d.close_date)}</span>
+        <span className={`nums text-number ${d.is_late ? 'font-semibold text-alert-chip' : ''}`}>
+          {date(d.close_date)}
+        </span>
         {d.is_late && <LateChip />}
       </span>
     ),
@@ -86,7 +111,12 @@ export function DealsPage() {
         )}
       </QueryState>
 
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} title={editing === 'new' ? 'Add deal' : 'Edit deal'} width={600}>
+      <Dialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        title={editing === 'new' ? 'Add deal' : 'Edit deal'}
+        width={600}
+      >
         {editing !== null && (
           <DealForm
             deal={editing === 'new' ? undefined : editing}

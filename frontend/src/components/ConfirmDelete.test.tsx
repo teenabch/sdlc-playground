@@ -8,7 +8,14 @@ import { ConfirmDelete } from './ConfirmDelete'
 function setup(impact: { data: OrganizationImpact | undefined; isError: boolean }, onDelete = vi.fn(async () => {})) {
   const onOpenChange = vi.fn()
   render(
-    <ConfirmDelete open onOpenChange={onOpenChange} name="Northwind Ltd" impact={impact} wording={(i) => organizationDeleteText('Northwind Ltd', i)} onDelete={onDelete} />,
+    <ConfirmDelete
+      open
+      onOpenChange={onOpenChange}
+      name="Northwind Ltd"
+      impact={impact}
+      wording={(i) => organizationDeleteText('Northwind Ltd', i)}
+      onDelete={onDelete}
+    />,
   )
   return { onDelete, onOpenChange, user: userEvent.setup() }
 }
@@ -48,7 +55,10 @@ describe('ConfirmDelete', () => {
   })
 
   it('stays open with a message if the delete fails', async () => {
-    const { user, onOpenChange } = setup({ data: { contacts: 0, deals: 0 }, isError: false }, vi.fn(async () => Promise.reject(new Error('down'))))
+    const { user, onOpenChange } = setup(
+      { data: { contacts: 0, deals: 0 }, isError: false },
+      vi.fn(async () => Promise.reject(new Error('down'))),
+    )
     await user.click(screen.getByRole('button', { name: 'Delete Northwind Ltd' }))
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't delete this.")
     expect(onOpenChange).not.toHaveBeenCalledWith(false)

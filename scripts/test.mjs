@@ -2,6 +2,7 @@
 // Every layer runs even when one fails, and the exit code is 1 if any failed.
 //
 // npm test -- pytest playwright   runs only the layers named.
+// npm test -- --coverage          also fails Vitest or pytest below 80% unit test coverage.
 // Anything after a second --, as in npm test -- playwright -- e2e/01-first-run.spec.ts,
 // is passed to each layer run.
 
@@ -14,7 +15,9 @@ const LAYERS = ['typecheck', 'vitest', 'pytest', 'playwright']
 
 const argv = process.argv.slice(2)
 const split = argv.indexOf('--')
-const chosen = split === -1 ? argv : argv.slice(0, split)
+const options = split === -1 ? argv : argv.slice(0, split)
+const coverage = options.includes('--coverage')
+const chosen = options.filter((arg) => arg !== '--coverage')
 const passThrough = split === -1 ? [] : argv.slice(split + 1)
 const unknown = chosen.filter((name) => !LAYERS.includes(name))
 if (unknown.length) {
@@ -55,8 +58,11 @@ async function main() {
       (await run('npx', ['tsc', '-p', 'frontend/tsconfig.json', '--noEmit'])) &&
       (await run('npx', ['tsc', '-p', 'e2e/tsconfig.json', '--noEmit'])),
     // A US time zone, to catch dates read as UTC (plan risk 10).
-    vitest: () => run('npx', ['vitest', 'run', ...passThrough], { TZ: 'America/Los_Angeles' }),
-    pytest: () => run('uv', ['run', '--no-sync', 'pytest', ...passThrough]),
+    vitest: () =>
+      run('npx', ['vitest', 'run', ...(coverage ? ['--coverage'] : []), ...passThrough], {
+        TZ: 'America/Los_Angeles',
+      }),
+    pytest: () => run('uv', ['run', '--no-sync', 'pytest', ...(coverage ? ['--cov'] : []), ...passThrough]),
     playwright: async () => {
       if (!(await chromeLaunches())) {
         console.error('Google Chrome is needed for the end-to-end tests. Install it from https://www.google.com/chrome/, then run npm test again.')

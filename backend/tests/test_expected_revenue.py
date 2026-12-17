@@ -7,7 +7,9 @@ import pytest
 
 from accountable.crm.rules import expected_revenue
 
-CASES = json.loads((Path(__file__).resolve().parents[2] / "shared" / "expected-revenue-cases.json").read_text())["cases"]
+CASES = json.loads((Path(__file__).resolve().parents[2] / "shared" / "expected-revenue-cases.json").read_text())[
+    "cases"
+]
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: f"{c['value']}x{c['probability']}")

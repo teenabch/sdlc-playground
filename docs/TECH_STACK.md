@@ -13,6 +13,8 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
+- `npm run check` runs the formatters, linters (at most 15 cyclomatic complexity per function), type checks (tsc and ty), a gitleaks secrets scan and `npm test` with at least 80% unit test coverage, and fails if any of them fails; `npm run check:quick` leaves out the end-to-end tests
+- `npm run format` fixes the formatting
 - `npm run seed` resets the database to the sample data
 - `npm run empty` empties the database, to start with real data
 

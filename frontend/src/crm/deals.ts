@@ -16,16 +16,70 @@ export type StageInfo = {
 }
 
 export const STAGES: StageInfo[] = [
-  { key: 'new', label: 'New', probability: 5, isOpen: true, color: 'var(--color-info)', blockFill: 'var(--color-info-chip)', blockText: '#FFFFFF' },
-  { key: 'qualified', label: 'Qualified', probability: 20, isOpen: true, color: 'var(--color-secondary)', blockFill: 'var(--color-secondary)', blockText: 'var(--color-ink)' },
-  { key: 'proposal', label: 'Proposal', probability: 40, isOpen: true, color: 'var(--color-tertiary)', blockFill: 'var(--color-tertiary)', blockText: 'var(--color-ink)' },
-  { key: 'negotiation', label: 'Negotiation', probability: 70, isOpen: true, color: 'var(--color-ink)', blockFill: 'var(--color-ink)', blockText: 'var(--color-ink-on-dark)' },
-  { key: 'won', label: 'Won', probability: 100, isOpen: false, color: 'var(--color-primary)', blockFill: 'var(--color-primary)', blockText: 'var(--color-ink)' },
-  { key: 'lost', label: 'Lost', probability: 0, isOpen: false, color: 'var(--color-neutral)', blockFill: 'var(--color-neutral)', blockText: 'var(--color-ink)' },
+  {
+    key: 'new',
+    label: 'New',
+    probability: 5,
+    isOpen: true,
+    color: 'var(--color-info)',
+    blockFill: 'var(--color-info-chip)',
+    blockText: '#FFFFFF',
+  },
+  {
+    key: 'qualified',
+    label: 'Qualified',
+    probability: 20,
+    isOpen: true,
+    color: 'var(--color-secondary)',
+    blockFill: 'var(--color-secondary)',
+    blockText: 'var(--color-ink)',
+  },
+  {
+    key: 'proposal',
+    label: 'Proposal',
+    probability: 40,
+    isOpen: true,
+    color: 'var(--color-tertiary)',
+    blockFill: 'var(--color-tertiary)',
+    blockText: 'var(--color-ink)',
+  },
+  {
+    key: 'negotiation',
+    label: 'Negotiation',
+    probability: 70,
+    isOpen: true,
+    color: 'var(--color-ink)',
+    blockFill: 'var(--color-ink)',
+    blockText: 'var(--color-ink-on-dark)',
+  },
+  {
+    key: 'won',
+    label: 'Won',
+    probability: 100,
+    isOpen: false,
+    color: 'var(--color-primary)',
+    blockFill: 'var(--color-primary)',
+    blockText: 'var(--color-ink)',
+  },
+  {
+    key: 'lost',
+    label: 'Lost',
+    probability: 0,
+    isOpen: false,
+    color: 'var(--color-neutral)',
+    blockFill: 'var(--color-neutral)',
+    blockText: 'var(--color-ink)',
+  },
 ]
 
-export const STAGE: Record<StageKey, StageInfo> = Object.fromEntries(STAGES.map((s) => [s.key, s])) as Record<StageKey, StageInfo>
-export const STAGE_ORDER: Record<StageKey, number> = Object.fromEntries(STAGES.map((s, i) => [s.key, i])) as Record<StageKey, number>
+export const STAGE: Record<StageKey, StageInfo> = Object.fromEntries(STAGES.map((s) => [s.key, s])) as Record<
+  StageKey,
+  StageInfo
+>
+export const STAGE_ORDER: Record<StageKey, number> = Object.fromEntries(STAGES.map((s, i) => [s.key, i])) as Record<
+  StageKey,
+  number
+>
 
 export const isOpenStage = (stage: StageKey) => STAGE[stage].isOpen
 
@@ -42,7 +96,10 @@ export function isLate(deal: { stage: StageKey; close_date: string }, today: str
 export type Totals = { count: number; value: number; expectedRevenue: number; lateCount: number }
 
 /** The board's totals: open deals only (R5.9). */
-export function boardTotals(deals: Pick<Deal, 'stage' | 'value' | 'probability' | 'close_date'>[], today: string): Totals {
+export function boardTotals(
+  deals: Pick<Deal, 'stage' | 'value' | 'probability' | 'close_date'>[],
+  today: string,
+): Totals {
   const open = deals.filter((d) => isOpenStage(d.stage))
   return {
     count: open.length,
@@ -61,7 +118,8 @@ export type DealFigures = { stage: StageKey; probability: number; close_date: st
  */
 export function stageChangeDefaults(current: DealFigures, newStage: StageKey, today: string): DealFigures {
   if (newStage === current.stage) return current
-  if (isOpenStage(newStage)) return { stage: newStage, probability: STAGE[newStage].probability, close_date: current.close_date }
+  if (isOpenStage(newStage))
+    return { stage: newStage, probability: STAGE[newStage].probability, close_date: current.close_date }
   return { stage: newStage, probability: STAGE[newStage].probability, close_date: today }
 }
 
@@ -126,10 +184,18 @@ export function applyMoves(board: Board, moves: PendingMove[], today: string): B
     target.splice(after + 1, 0, card)
   }
   const columns = board.columns.map((c) => column(c.stage, cards.get(c.stage)!))
-  const totals = boardTotals(columns.flatMap((c) => c.deals), today)
+  const totals = boardTotals(
+    columns.flatMap((c) => c.deals),
+    today,
+  )
   return {
     ...board,
     columns,
-    totals: { count: totals.count, value: totals.value, expected_revenue: totals.expectedRevenue, late_count: totals.lateCount },
+    totals: {
+      count: totals.count,
+      value: totals.value,
+      expected_revenue: totals.expectedRevenue,
+      late_count: totals.lateCount,
+    },
   }
 }

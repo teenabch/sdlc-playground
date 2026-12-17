@@ -1,6 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { StageKey } from '../queries'
-import { afterIdAt, boardCoordinateGetter, dropIndex, keyboardStep, moveFor, slotTop, type CardBox, type Place } from './placement'
+import {
+  afterIdAt,
+  boardCoordinateGetter,
+  dropIndex,
+  keyboardStep,
+  moveFor,
+  slotTop,
+  type CardBox,
+  type Place,
+} from './placement'
 
 // Three cards, 100px tall, 8px apart: middles at 50, 158 and 266.
 const boxes: CardBox[] = [
@@ -10,7 +19,15 @@ const boxes: CardBox[] = [
 ]
 const ORDER: StageKey[] = ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost']
 const none = { new: [], qualified: [], proposal: [], negotiation: [], won: [], lost: [] } as Record<StageKey, number[]>
-const counts = (c: Partial<Record<StageKey, number>>) => ({ new: 0, qualified: 0, proposal: 0, negotiation: 0, won: 0, lost: 0, ...c })
+const counts = (c: Partial<Record<StageKey, number>>) => ({
+  new: 0,
+  qualified: 0,
+  proposal: 0,
+  negotiation: 0,
+  won: 0,
+  lost: 0,
+  ...c,
+})
 
 describe('dropIndex and afterIdAt', () => {
   it('a drop above the first card goes to the top, after nothing', () => {
@@ -59,14 +76,30 @@ describe('moveFor', () => {
     expect(moveFor(12, origin, { stage: 'proposal', index: 1 }, columns)).toBeNull()
   })
   it('a drop higher or lower in its own column moves it there', () => {
-    expect(moveFor(12, origin, { stage: 'proposal', index: 0 }, columns)).toEqual({ dealId: 12, stage: 'proposal', afterId: null })
-    expect(moveFor(12, origin, { stage: 'proposal', index: 2 }, columns)).toEqual({ dealId: 12, stage: 'proposal', afterId: 13 })
+    expect(moveFor(12, origin, { stage: 'proposal', index: 0 }, columns)).toEqual({
+      dealId: 12,
+      stage: 'proposal',
+      afterId: null,
+    })
+    expect(moveFor(12, origin, { stage: 'proposal', index: 2 }, columns)).toEqual({
+      dealId: 12,
+      stage: 'proposal',
+      afterId: 13,
+    })
   })
   it('a drop at the same index in another column is a move', () => {
-    expect(moveFor(12, origin, { stage: 'negotiation', index: 1 }, columns)).toEqual({ dealId: 12, stage: 'negotiation', afterId: 21 })
+    expect(moveFor(12, origin, { stage: 'negotiation', index: 1 }, columns)).toEqual({
+      dealId: 12,
+      stage: 'negotiation',
+      afterId: 21,
+    })
   })
   it('a drop into an empty column goes to its top', () => {
-    expect(moveFor(12, origin, { stage: 'won', index: 0 }, columns)).toEqual({ dealId: 12, stage: 'won', afterId: null })
+    expect(moveFor(12, origin, { stage: 'won', index: 0 }, columns)).toEqual({
+      dealId: 12,
+      stage: 'won',
+      afterId: null,
+    })
   })
 })
 
@@ -90,7 +123,10 @@ describe('keyboardStep', () => {
   })
   it('moves across to the next column, at the same place or its end', () => {
     expect(keyboardStep({ stage: 'new', index: 2 }, 'ArrowRight', c, ORDER)).toEqual({ stage: 'qualified', index: 1 })
-    expect(keyboardStep({ stage: 'qualified', index: 1 }, 'ArrowRight', c, ORDER)).toEqual({ stage: 'proposal', index: 0 })
+    expect(keyboardStep({ stage: 'qualified', index: 1 }, 'ArrowRight', c, ORDER)).toEqual({
+      stage: 'proposal',
+      index: 0,
+    })
     expect(keyboardStep({ stage: 'qualified', index: 0 }, 'ArrowLeft', c, ORDER)).toEqual({ stage: 'new', index: 0 })
   })
   it('stays put at the first and last columns', () => {

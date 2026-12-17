@@ -3,9 +3,9 @@
 from datetime import date, datetime, timedelta
 
 import pytest
+from factories import add_activity, add_contact, add_deal, add_organization
 
 from accountable.deps import get_now, get_today
-from factories import add_activity, add_contact, add_deal, add_organization
 
 TODAY = date(2026, 12, 16)
 RANGES = ("3m", "6m", "12m", "ytd")
@@ -26,8 +26,12 @@ def fix_today(client, today: date):
 def closed_deals(engine):
     with engine.begin() as conn:
         org = add_organization(conn)
-        won = lambda name, value, day: add_deal(conn, name, stage="won", probability=100, value=value, close_date=day, organization_id=org)  # noqa: E731
-        lost = lambda name, value, day: add_deal(conn, name, stage="lost", probability=0, value=value, close_date=day, organization_id=org)  # noqa: E731
+        won = lambda name, value, day: add_deal(
+            conn, name, stage="won", probability=100, value=value, close_date=day, organization_id=org
+        )
+        lost = lambda name, value, day: add_deal(
+            conn, name, stage="lost", probability=0, value=value, close_date=day, organization_id=org
+        )
         ids = {
             "this_month": won("This month", 10000, date(2026, 12, 10)),
             "last_day_nov": won("Last day of November", 20000, date(2026, 11, 30)),
@@ -137,11 +141,15 @@ def test_follow_ups(client, engine):
     with engine.begin() as conn:
         contact = add_contact(conn, "Ana Ruiz")
         deal = add_deal(conn, "Website rebuild")
-        on = lambda text, day, **kw: add_activity(conn, text, contact_id=contact, occurred_at=datetime(2026, 11, 1, 15), follow_up_date=day, **kw)  # noqa: E731
+        on = lambda text, day, **kw: add_activity(
+            conn, text, contact_id=contact, occurred_at=datetime(2026, 11, 1, 15), follow_up_date=day, **kw
+        )
         on("Overdue newer", date(2026, 12, 10))
         on("Overdue oldest", date(2026, 12, 1))
         on("Due today", TODAY)
-        add_activity(conn, "In two weeks", deal_id=deal, occurred_at=datetime(2026, 11, 1, 15), follow_up_date=date(2026, 12, 30))
+        add_activity(
+            conn, "In two weeks", deal_id=deal, occurred_at=datetime(2026, 11, 1, 15), follow_up_date=date(2026, 12, 30)
+        )
         on("Tomorrow", date(2026, 12, 17))
         on("Day 15", date(2026, 12, 31))
         on("Next month", date(2027, 1, 20))
@@ -171,7 +179,9 @@ def test_a_follow_up_marked_done_leaves_the_dashboard(client, engine):
 def test_a_new_follow_up_appears(client, engine):
     with engine.begin() as conn:
         contact = add_contact(conn)
-    client.post("/api/activities", json={"description": "Send the quote", "contact_id": contact, "follow_up_date": "2026-12-18"})
+    client.post(
+        "/api/activities", json={"description": "Send the quote", "contact_id": contact, "follow_up_date": "2026-12-18"}
+    )
     assert [i["description"] for i in dashboard(client)["follow_ups"]["upcoming"]] == ["Send the quote"]
 
 
@@ -182,7 +192,9 @@ def test_recent_activity_is_the_10_newest_with_nothing_in_the_future(client, eng
         contact = add_contact(conn)
         deal = add_deal(conn, "Deal", main_contact_id=contact)
         for n in range(12):
-            add_activity(conn, f"Past {n}", contact_id=contact, occurred_at=datetime(2026, 12, 1, 15) + timedelta(hours=n))
+            add_activity(
+                conn, f"Past {n}", contact_id=contact, occurred_at=datetime(2026, 12, 1, 15) + timedelta(hours=n)
+            )
         add_stage_change(conn, deal, "new", "qualified", changed_at=datetime(2026, 12, 10, 15))
         add_activity(conn, "Tomorrow's call", contact_id=contact, occurred_at=datetime(2026, 12, 17, 15))
     recent = dashboard(client)["recent"]

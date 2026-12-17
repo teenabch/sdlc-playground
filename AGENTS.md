@@ -17,7 +17,10 @@ When a change alters the product, update `docs/spec.md` in the same change, so i
 - `npm test` runs every test: the type check, Vitest (frontend and scripts), pytest (backend) and Playwright (end-to-end, in Google Chrome, including the stress checks).
 - Every layer runs even if an earlier one fails. It exits 1 if any test fails, and ends with a PASS or FAIL line for each layer.
 - It uses a temporary database and never touches `data/accountable.db`.
-- Run `npm test` before saying a piece of work is done, and fix failures until it passes.
+- Run `npm run check` before saying a piece of work is done, and fix failures until it passes. It runs Prettier, ESLint (TypeScript, React Hooks and accessibility rules), ruff format, ruff check, ty, gitleaks, and `npm test` with at least 80% unit test coverage, with a cyclomatic complexity of at most 15 per function. It ends with a PASS or FAIL line for each step.
+- `npm run check:quick` runs the same checks without the end-to-end tests, for quicker feedback while working.
+- `npm run format` fixes the formatting (Prettier and ruff format).
+- Fix what the checks find; never weaken a rule with a disable comment, `noqa`, an ignore or a config change. If a rule doesn't suit the project, ask the owner first.
 - To run some layers only: `npm test -- pytest playwright`. Anything after a second `--` goes to each layer, as in `npm test -- playwright -- e2e/01-first-run.spec.ts`.
 
 Update `docs/STATUS.md` when you finish a piece of work

@@ -39,7 +39,9 @@ def list_organizations(conn: Conn) -> list[OrganizationRow]:
         .subquery()
     )
     open_deals = (
-        select(deals.c.organization_id, func.count().label("open_deal_count"), func.sum(deals.c.value).label("open_value"))
+        select(
+            deals.c.organization_id, func.count().label("open_deal_count"), func.sum(deals.c.value).label("open_value")
+        )
         .where(deals.c.stage.in_(OPEN_STAGES))
         .group_by(deals.c.organization_id)
         .subquery()
@@ -63,7 +65,9 @@ def list_organizations(conn: Conn) -> list[OrganizationRow]:
 
 @router.post("/organizations", status_code=201)
 def add_organization(body: OrganizationCreate, conn: Conn) -> Organization:
-    organization_id = conn.execute(insert(organizations).values(**body.model_dump())).inserted_primary_key[0]
+    organization_id = conn.execute(
+        insert(organizations).values(**body.model_dump()).returning(organizations.c.id)
+    ).scalar_one()
     return get_organization(conn, organization_id)
 
 
@@ -90,7 +94,9 @@ def edit_organization(organization_id: int, body: OrganizationUpdate, conn: Conn
 def organization_delete_impact(organization_id: int, conn: Conn) -> dict[str, int]:
     """Its contacts and deals stay, with no organization (R8.1)."""
     get_organization(conn, organization_id)
-    count = lambda table: conn.execute(select(func.count()).select_from(table).where(table.c.organization_id == organization_id)).scalar_one()  # noqa: E731
+    count = lambda table: conn.execute(
+        select(func.count()).select_from(table).where(table.c.organization_id == organization_id)
+    ).scalar_one()
     return {"contacts": count(contacts), "deals": count(deals)}
 
 
@@ -102,6 +108,8 @@ def delete_organization(organization_id: int, conn: Conn) -> Response:
 
 
 @router.get("/organizations/{organization_id}/timeline")
-def read_organization_timeline(organization_id: int, conn: Conn, limit: TimelineLimit = 50, offset: TimelineOffset = 0) -> dict:
+def read_organization_timeline(
+    organization_id: int, conn: Conn, limit: TimelineLimit = 50, offset: TimelineOffset = 0
+) -> dict:
     get_organization(conn, organization_id)
     return organization_timeline(conn, organization_id, limit, offset)

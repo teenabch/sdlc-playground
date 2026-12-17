@@ -1,5 +1,6 @@
 """Shared fixtures: a test database of its own, and a client on create_app()."""
 
+from collections.abc import Iterator
 from datetime import date, datetime
 from pathlib import Path
 
@@ -29,7 +30,7 @@ NOON = datetime(2026, 12, 16, 12, 0).astimezone()  # local noon
 
 
 @pytest.fixture
-def client(test_db_path) -> TestClient:
+def client(test_db_path) -> Iterator[TestClient]:
     """A client on create_app(), with an empty database, today fixed at 2026-12-16 and now at noon."""
     db.ensure_database(test_db_path, lambda _conn: None)  # exists, so startup won't fill it
     app = create_app()
@@ -51,6 +52,5 @@ def engine(test_db_path):
 @pytest.fixture
 def conn(engine):
     """One connection inside a transaction, rolled back at the end."""
-    with engine.connect() as connection:
-        with connection.begin():
-            yield connection
+    with engine.connect() as connection, connection.begin():
+        yield connection

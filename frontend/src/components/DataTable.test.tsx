@@ -17,7 +17,12 @@ const columns: TableColumn<Row>[] = [
 
 function rowsOf(n: number): Row[] {
   return Array.from({ length: n }, (_, i) => ({
-    id: i + 1, name: `Deal ${String(i + 1).padStart(2, '0')}`, email: null, org: null, stage: i % 6, value: (i + 1) * 100,
+    id: i + 1,
+    name: `Deal ${String(i + 1).padStart(2, '0')}`,
+    email: null,
+    org: null,
+    stage: i % 6,
+    value: (i + 1) * 100,
   }))
 }
 
@@ -66,7 +71,11 @@ function setup(rows: Row[], { url = '/deals', allCount = rows.length } = {}) {
   return { onEdit, onDelete, user: userEvent.setup() }
 }
 
-const names = () => screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent)
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0].textContent)
 const url = () => screen.getByLabelText('address').textContent
 
 describe('DataTable', () => {

@@ -16,11 +16,23 @@ const FIRST_DRAWN = 30
 
 const late = (days: number) => `${days} ${days === 1 ? 'day' : 'days'} late`
 
-function Item({ item, due, onDone }: { item: FollowUpItem; due: 'overdue' | 'today' | 'upcoming'; onDone: (item: FollowUpItem) => void }) {
+function Item({
+  item,
+  due,
+  onDone,
+}: {
+  item: FollowUpItem
+  due: 'overdue' | 'today' | 'upcoming'
+  onDone: (item: FollowUpItem) => void
+}) {
   const tick = useFollowUpTick()
   // Ticked at once; it leaves the list when the dashboard has refreshed.
   const done = tick.isPending ? tick.variables.done : false
-  const record = item.deal ? { to: `/deals/${item.deal.id}`, name: item.deal.name } : item.contact ? { to: `/contacts/${item.contact.id}`, name: item.contact.name } : null
+  const record = item.deal
+    ? { to: `/deals/${item.deal.id}`, name: item.deal.name }
+    : item.contact
+      ? { to: `/contacts/${item.contact.id}`, name: item.contact.name }
+      : null
   // A ticked item leaves the list once the dashboard refreshes, so this uses the promise, which
   // settles even after the item is gone; mutate's own callbacks would not run then.
   const change = (next: boolean) =>
@@ -65,7 +77,11 @@ export function FollowUps({ followUps }: { followUps: Dashboard['follow_ups'] })
     toast.success('Marked done', {
       action: {
         label: 'Undo',
-        onClick: () => undo.mutate({ id: item.id, done: false }, { onError: () => toast.error(`Couldn't undo that. “${item.description}” is still marked done.`) }),
+        onClick: () =>
+          undo.mutate(
+            { id: item.id, done: false },
+            { onError: () => toast.error(`Couldn't undo that. “${item.description}” is still marked done.`) },
+          ),
       },
     })
   const items = [
@@ -77,7 +93,10 @@ export function FollowUps({ followUps }: { followUps: Dashboard['follow_ups'] })
   const empty = items.length === 0
 
   return (
-    <section aria-label="Follow-ups" className="flex min-h-0 flex-[1.6_1_0] flex-col rounded-panel bg-panel px-5 pt-[18px] pb-3">
+    <section
+      aria-label="Follow-ups"
+      className="flex min-h-0 flex-[1.6_1_0] flex-col rounded-panel bg-panel px-5 pt-[18px] pb-3"
+    >
       <div className="mb-1 flex flex-none items-baseline gap-2.5">
         <h2 className="m-0 text-section font-semibold">Follow-ups</h2>
         <span className="ml-auto text-label text-ink-muted">
@@ -85,7 +104,9 @@ export function FollowUps({ followUps }: { followUps: Dashboard['follow_ups'] })
         </span>
       </div>
       {empty ? (
-        <p className="m-0 py-6 text-center font-serif text-greeting">{later_count ? 'Nothing due in the next 14 days.' : 'No follow-ups due.'}</p>
+        <p className="m-0 py-6 text-center font-serif text-greeting">
+          {later_count ? 'Nothing due in the next 14 days.' : 'No follow-ups due.'}
+        </p>
       ) : (
         <ul aria-label="Follow-ups due" className="scroll-quiet m-0 min-h-0 flex-1 list-none overflow-y-auto p-0">
           {(drawAll ? items : items.slice(0, FIRST_DRAWN)).map(({ item, due }) => (
@@ -93,7 +114,9 @@ export function FollowUps({ followUps }: { followUps: Dashboard['follow_ups'] })
           ))}
         </ul>
       )}
-      {later_count > 0 && <p className="m-0 flex-none pt-1.5 pl-[30px] text-small text-ink-muted">{later_count} more upcoming</p>}
+      {later_count > 0 && (
+        <p className="m-0 flex-none pt-1.5 pl-[30px] text-small text-ink-muted">{later_count} more upcoming</p>
+      )}
     </section>
   )
 }

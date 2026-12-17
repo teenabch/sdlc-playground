@@ -1,35 +1,35 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Spec D2: the brand's tokens and type scale. Values match docs/mockups/shared.css. */
 @theme {
   --color-*: initial;
-  --color-bg: #F0F4F5;
-  --color-panel: #FFFFFF;
-  --color-white: #FFFFFF;
-  --color-ink: #073B4C;
-  --color-ink-muted: #4A6B76;
-  --color-ink-on-dark: #CDD8DB;
-  --color-primary: #06D6A0;
-  --color-primary-text: #047A5B;
-  --color-secondary: #FFC145;
-  --color-secondary-text: #8A5C00;
-  --color-tertiary: #F78C6B;
-  --color-tertiary-text: #A8431F;
-  --color-info: #118AB2;
-  --color-info-chip: #107FA4;
-  --color-alert: #EF476F;
-  --color-alert-chip: #D23E62;
-  --color-late-tint: #FDECF1;
-  --color-neutral: #CDD8DB;
-  --color-tick-edge: #9FB3BA;
+  --color-bg: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-white: #ffffff;
+  --color-ink: #073b4c;
+  --color-ink-muted: #4a6b76;
+  --color-ink-on-dark: #cdd8db;
+  --color-primary: #06d6a0;
+  --color-primary-text: #047a5b;
+  --color-secondary: #ffc145;
+  --color-secondary-text: #8a5c00;
+  --color-tertiary: #f78c6b;
+  --color-tertiary-text: #a8431f;
+  --color-info: #118ab2;
+  --color-info-chip: #107fa4;
+  --color-alert: #ef476f;
+  --color-alert-chip: #d23e62;
+  --color-late-tint: #fdecf1;
+  --color-neutral: #cdd8db;
+  --color-tick-edge: #9fb3ba;
   /* Chips: the brand color at 16% over white (D2.2). */
-  --color-lead-chip-bg: #DCEEF5;
-  --color-qualified-chip-bg: #FFF3DA;
-  --color-customer-chip-bg: #D7F8EF;
+  --color-lead-chip-bg: #dceef5;
+  --color-qualified-chip-bg: #fff3da;
+  --color-customer-chip-bg: #d7f8ef;
 
-  --font-sans: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 
   --radius-panel: 16px;
   --radius-card: 10px;
@@ -65,14 +65,20 @@
 
   --animate-fade-in: fade-in 120ms ease-out;
   @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   /* The board's slot opens, so the cards around it slide apart (D4.4, D4.6). */
   --animate-slot: slot-open 120ms ease-out;
   @keyframes slot-open {
-    from { height: 0; }
+    from {
+      height: 0;
+    }
   }
 }
 

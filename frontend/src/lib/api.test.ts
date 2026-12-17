@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, BackendUnreachableError, NotFoundError, ValidationError, api, createQueryClient } from './api'
 
 function reply(status: number, body?: unknown, headers: Record<string, string> = {}) {
-  return new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } })
+  return new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...headers },
+  })
 }
 
 function serve(response: Response | Error) {
@@ -24,7 +27,14 @@ describe('api', () => {
   it('sends JSON under /api and returns the reply', async () => {
     const fetch = serve(reply(201, { id: 7 }))
     await expect(api('/organizations', { method: 'POST', body: { name: 'Acme' } })).resolves.toEqual({ id: 7 })
-    expect(fetch).toHaveBeenCalledWith('/api/organizations', expect.objectContaining({ method: 'POST', body: '{"name":"Acme"}', headers: { 'Content-Type': 'application/json' } }))
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/organizations',
+      expect.objectContaining({
+        method: 'POST',
+        body: '{"name":"Acme"}',
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
   })
 
   it('returns nothing for a 204', async () => {
@@ -41,7 +51,9 @@ describe('api', () => {
 
   it('gives ValidationError with the field messages for a 422', async () => {
     serve(reply(422, { detail: 'Check the fields marked.', errors: { name: 'Enter a name.' } }))
-    const error = (await api('/organizations', { method: 'POST', body: {} }).catch((e: unknown) => e)) as ValidationError
+    const error = (await api('/organizations', { method: 'POST', body: {} }).catch(
+      (e: unknown) => e,
+    )) as ValidationError
     expect(error).toBeInstanceOf(ValidationError)
     expect(error.errors).toEqual({ name: 'Enter a name.' })
   })
@@ -69,7 +81,7 @@ describe('api', () => {
 })
 
 describe('the query client', () => {
-  const soon = <T,>(promise: Promise<T>) =>
+  const soon = <T>(promise: Promise<T>) =>
     Promise.race([promise, new Promise<'paused'>((resolve) => setTimeout(() => resolve('paused'), 200))])
 
   it('still reads and saves when the browser says it is offline', async () => {

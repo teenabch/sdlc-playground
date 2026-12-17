@@ -3,7 +3,6 @@
 from datetime import datetime, timedelta
 
 import pytest
-
 from factories import add_activity, add_contact, add_deal, add_organization, add_stage_change
 
 T0 = datetime(2026, 12, 1, 15, 0)
@@ -36,7 +35,15 @@ def records(client, engine):
         support = add_deal(conn, "Support plan", organization_id=org, main_contact_id=sam)
         foreign = add_deal(conn, "Foreign deal", organization_id=other_org, main_contact_id=ana)
         add_activity(conn, "Ana call", contact_id=ana, occurred_at=at(1))
-        add_activity(conn, "Rebuild email", type="email", deal_id=rebuild, occurred_at=at(2), follow_up_date=T0.date(), follow_up_done=True)
+        add_activity(
+            conn,
+            "Rebuild email",
+            type="email",
+            deal_id=rebuild,
+            occurred_at=at(2),
+            follow_up_date=T0.date(),
+            follow_up_done=True,
+        )
         add_stage_change(conn, rebuild, "proposal", "negotiation", changed_at=at(3))
         add_activity(conn, "Sam note", type="note", contact_id=sam, occurred_at=at(4))
         add_activity(conn, "Support call", deal_id=support, occurred_at=at(5))
@@ -62,7 +69,13 @@ def test_a_contact_timeline_has_their_activities_and_their_deals_entries(client,
 
 def test_an_organization_timeline_has_everything_on_its_contacts_and_deals_once(client, records):
     page = timeline(client, "organizations", records["org"])
-    assert descriptions(page) == ["Support call", "Sam note", "Moved from Proposal to Negotiation", "Rebuild email", "Ana call"]
+    assert descriptions(page) == [
+        "Support call",
+        "Sam note",
+        "Moved from Proposal to Negotiation",
+        "Rebuild email",
+        "Ana call",
+    ]
     keys = [(e["kind"], e["id"]) for e in page["entries"]]
     assert len(keys) == len(set(keys))
 
@@ -89,7 +102,9 @@ def test_a_contacts_timeline_follows_the_deals_current_main_contact(client, reco
 
 
 def test_done_follow_ups_stay_marked_done(client, records):
-    email = next(e for e in timeline(client, "deals", records["rebuild"])["entries"] if e["description"] == "Rebuild email")
+    email = next(
+        e for e in timeline(client, "deals", records["rebuild"])["entries"] if e["description"] == "Rebuild email"
+    )
     assert (email["follow_up_date"], email["follow_up_done"], email["type"]) == ("2026-12-01", True, "email")
 
 

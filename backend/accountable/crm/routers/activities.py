@@ -27,12 +27,14 @@ def get_activity(conn: Connection, activity_id: int) -> Activity:
 def log_activity(body: ActivityCreate, conn: Conn, now: Now) -> Activity:
     if (body.contact_id is None) == (body.deal_id is None):
         raise FieldErrors({"contact_id": "Choose a contact or a deal."})
-    table, record_id, field = (contacts, body.contact_id, "contact_id") if body.contact_id is not None else (deals, body.deal_id, "deal_id")
+    table, record_id, field = (
+        (contacts, body.contact_id, "contact_id") if body.contact_id is not None else (deals, body.deal_id, "deal_id")
+    )
     if conn.execute(select(table.c.id).where(table.c.id == record_id)).first() is None:
         raise FieldErrors({field: f"That {'contact' if table is contacts else 'deal'} no longer exists."})
     values = body.model_dump()
     values["occurred_at"] = values["occurred_at"] or to_stored(now)
-    activity_id = conn.execute(insert(activities).values(**values)).inserted_primary_key[0]
+    activity_id = conn.execute(insert(activities).values(**values).returning(activities.c.id)).scalar_one()
     return get_activity(conn, activity_id)
 
 

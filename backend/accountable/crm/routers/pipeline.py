@@ -6,14 +6,14 @@ falls in the 30 days ending today, and stay out of the board's totals.
 
 from datetime import date, timedelta
 
-from pydantic import BaseModel
 from fastapi import APIRouter
+from pydantic import BaseModel
 from sqlalchemy import and_, or_
 
 from accountable.crm import rules
 from accountable.crm.routers.deals import deal_query, get_deal, saved, to_deal
-from accountable.crm.schemas import DealSaved, FieldErrors, StageKey
-from accountable.crm.tables import deals
+from accountable.crm.schemas import Deal, DealSaved, FieldErrors
+from accountable.crm.tables import StageKey, deals
 from accountable.deps import Conn, Now, Today
 
 router = APIRouter()
@@ -35,6 +35,27 @@ def closed_window(today: date) -> date:
     return today - timedelta(days=CLOSED_COLUMN_DAYS - 1)
 
 
+def board_column(stage: rules.Stage, cards: list[Deal]) -> dict:
+    """One column of the board: its stage, its cards and their figures.
+
+    Args:
+        stage: the column's stage.
+        cards: the column's deals, in board order.
+
+    Returns:
+        The column as the reply holds it. Closed columns have no expected revenue.
+    """
+    return {
+        "stage": stage.key,
+        "label": stage.label,
+        "is_open": stage.is_open,
+        "count": len(cards),
+        "value": sum(card.value for card in cards),
+        "expected_revenue": sum(card.expected_revenue for card in cards) if stage.is_open else None,
+        "deals": [card.model_dump(mode="json") for card in cards],
+    }
+
+
 @router.get("/pipeline")
 def read_pipeline(conn: Conn, today: Today) -> dict:
     query = (
@@ -48,30 +69,19 @@ def read_pipeline(conn: Conn, today: Today) -> dict:
         .order_by(None)
         .order_by(deals.c.position, deals.c.id)
     )
-    by_stage: dict[str, list] = {stage.key: [] for stage in rules.STAGES}
+    by_stage: dict[str, list[Deal]] = {stage.key: [] for stage in rules.STAGES}
     for row in conn.execute(query):
         by_stage[row.stage].append(to_deal(row, today))
 
-    columns = []
-    for stage in rules.STAGES:
-        cards = by_stage[stage.key]
-        columns.append({
-            "stage": stage.key,
-            "label": stage.label,
-            "is_open": stage.is_open,
-            "count": len(cards),
-            "value": sum(card.value for card in cards),
-            "expected_revenue": sum(card.expected_revenue for card in cards) if stage.is_open else None,
-            "deals": [card.model_dump(mode="json") for card in cards],
-        })
-    open_columns = [column for column in columns if column["is_open"]]
+    columns = [board_column(stage, by_stage[stage.key]) for stage in rules.STAGES]
+    open_cards = [card for stage in rules.STAGES if stage.is_open for card in by_stage[stage.key]]
     return {
         "columns": columns,
         "totals": {
-            "count": sum(c["count"] for c in open_columns),
-            "value": sum(c["value"] for c in open_columns),
-            "expected_revenue": sum(c["expected_revenue"] for c in open_columns),
-            "late_count": sum(card["is_late"] for c in open_columns for card in c["deals"]),
+            "count": len(open_cards),
+            "value": sum(card.value for card in open_cards),
+            "expected_revenue": sum(card.expected_revenue for card in open_cards),
+            "late_count": sum(card.is_late for card in open_cards),
         },
         "closed_since": closed_window(today).isoformat(),
     }

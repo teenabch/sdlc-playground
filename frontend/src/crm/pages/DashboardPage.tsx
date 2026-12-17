@@ -32,7 +32,9 @@ export function DashboardPage() {
       <QueryState query={dashboard}>
         {(data) => (
           // While a new range loads, the old figures stay, faded, so nothing jumps.
-          <div className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_372px] gap-3 transition-opacity ${dashboard.isPlaceholderData ? 'opacity-60' : ''}`}>
+          <div
+            className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_372px] gap-3 transition-opacity ${dashboard.isPlaceholderData ? 'opacity-60' : ''}`}
+          >
             <div className="flex min-h-0 flex-col gap-3">
               <div className="flex min-h-[230px] flex-[1.3] flex-col">
                 <RevenuePanel data={data} />

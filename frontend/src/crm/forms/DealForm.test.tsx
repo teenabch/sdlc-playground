@@ -9,16 +9,38 @@ import { DealForm } from './DealForm'
 const TODAY = '2026-12-16'
 
 const org = (id: number, name: string): OrganizationRow => ({
-  id, name, website: null, industry: null, notes: null, created_at: '', updated_at: '', contact_count: 0, open_deal_count: 0, open_value: 0,
+  id,
+  name,
+  website: null,
+  industry: null,
+  notes: null,
+  created_at: '',
+  updated_at: '',
+  contact_count: 0,
+  open_deal_count: 0,
+  open_value: 0,
 })
 const person = (id: number, name: string, organization: OrganizationRow | null): Contact => ({
-  id, name, email: null, phone: null, job_title: null, status: 'lead', organization_id: organization?.id ?? null,
-  organization_name: organization?.name ?? null, created_at: '', updated_at: '',
+  id,
+  name,
+  email: null,
+  phone: null,
+  job_title: null,
+  status: 'lead',
+  organization_id: organization?.id ?? null,
+  organization_name: organization?.name ?? null,
+  created_at: '',
+  updated_at: '',
 })
 
 const NORTHWIND = org(1, 'Northwind Ltd')
 const GLOBEX = org(2, 'Globex')
-const CONTACTS = [person(10, 'Zoe Adams', GLOBEX), person(11, 'Ana Ruiz', NORTHWIND), person(12, 'Bea Lone', null), person(13, 'Yuri Ng', NORTHWIND)]
+const CONTACTS = [
+  person(10, 'Zoe Adams', GLOBEX),
+  person(11, 'Ana Ruiz', NORTHWIND),
+  person(12, 'Bea Lone', null),
+  person(13, 'Yuri Ng', NORTHWIND),
+]
 
 let sent: { method: string; path: string; body: unknown }[] = []
 let reply422: Record<string, string> | null = null
@@ -32,7 +54,8 @@ beforeEach(() => {
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       const path = url.replace(/^\/api/, '')
-      const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+      const json = (status: number, body: unknown) =>
+        new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
       if (path === '/organizations') return json(200, [NORTHWIND, GLOBEX])
       if (path === '/contacts') return json(200, CONTACTS)
       if (path === '/meta') return json(200, { stages: [], statuses: [], activity_types: [], industries: [] })
@@ -61,7 +84,10 @@ function setup(props: Partial<Parameters<typeof DealForm>[0]> = {}) {
 
 const field = (name: RegExp) => screen.getByLabelText(name)
 const picker = (name: RegExp) => screen.getByRole('combobox', { name })
-const optionsShown = () => within(screen.getByRole('listbox')).getAllByRole('option').map((o) => o.textContent)
+const optionsShown = () =>
+  within(screen.getByRole('listbox'))
+    .getAllByRole('option')
+    .map((o) => o.textContent)
 
 async function choose(user: ReturnType<typeof userEvent.setup>, label: RegExp, option: string) {
   await user.click(picker(label))
@@ -94,8 +120,21 @@ describe('DealForm', () => {
 
   it('picking Won, then an open stage again before saving, brings back the close date from before', async () => {
     const deal: Deal = {
-      id: 6, name: 'Back and forth', stage: 'proposal', value: 1000, probability: 40, expected_revenue: 400, close_date: '2027-01-10', is_late: false,
-      position: 1, organization_id: 1, organization_name: null, main_contact_id: null, main_contact_name: null, created_at: '', updated_at: '',
+      id: 6,
+      name: 'Back and forth',
+      stage: 'proposal',
+      value: 1000,
+      probability: 40,
+      expected_revenue: 400,
+      close_date: '2027-01-10',
+      is_late: false,
+      position: 1,
+      organization_id: 1,
+      organization_name: null,
+      main_contact_id: null,
+      main_contact_name: null,
+      created_at: '',
+      updated_at: '',
     }
     const { user } = setup({ deal })
     await user.selectOptions(field(/^Stage/), 'won')
@@ -136,21 +175,50 @@ describe('DealForm', () => {
     await user.type(field(/Expected close date/), '2027-02-01')
     await user.click(screen.getByRole('button', { name: 'Save deal' }))
     expect(sent).toEqual([
-      { method: 'POST', path: '/deals', body: { name: 'Fleet tracking', organization_id: 2, main_contact_id: null, stage: 'new', value: 12500, probability: 5, close_date: '2027-02-01' } },
+      {
+        method: 'POST',
+        path: '/deals',
+        body: {
+          name: 'Fleet tracking',
+          organization_id: 2,
+          main_contact_id: null,
+          stage: 'new',
+          value: 12500,
+          probability: 5,
+          close_date: '2027-02-01',
+        },
+      },
     ])
     expect(onSaved).toHaveBeenCalled()
   })
 
   it('an edit of a deal whose organization was deleted can leave it blank', async () => {
     const deal: Deal = {
-      id: 5, name: 'Orphan', stage: 'proposal', value: 1000, probability: 40, expected_revenue: 400, close_date: '2027-01-10', is_late: false,
-      position: 1, organization_id: null, organization_name: null, main_contact_id: null, main_contact_name: null, created_at: '', updated_at: '',
+      id: 5,
+      name: 'Orphan',
+      stage: 'proposal',
+      value: 1000,
+      probability: 40,
+      expected_revenue: 400,
+      close_date: '2027-01-10',
+      is_late: false,
+      position: 1,
+      organization_id: null,
+      organization_name: null,
+      main_contact_id: null,
+      main_contact_name: null,
+      created_at: '',
+      updated_at: '',
     }
     const { user } = setup({ deal })
     await user.clear(field(/^Name/))
     await user.type(field(/^Name/), 'Renamed')
     await user.click(screen.getByRole('button', { name: 'Save deal' }))
-    expect(sent[0]).toMatchObject({ method: 'PATCH', path: '/deals/5', body: { name: 'Renamed', organization_id: null } })
+    expect(sent[0]).toMatchObject({
+      method: 'PATCH',
+      path: '/deals/5',
+      body: { name: 'Renamed', organization_id: null },
+    })
   })
 
   it('uses the D2.4 wording for its errors, beside each field, and sends nothing', async () => {

@@ -21,7 +21,10 @@ function possessive(name: string): string {
 }
 
 export function organizationDeleteText(name: string, impact: OrganizationImpact): DeleteText {
-  const kept = [impact.contacts && count(impact.contacts, 'contact', 'contacts'), impact.deals && count(impact.deals, 'deal', 'deals')].filter(Boolean) as string[]
+  const kept = [
+    impact.contacts && count(impact.contacts, 'contact', 'contacts'),
+    impact.deals && count(impact.deals, 'deal', 'deals'),
+  ].filter(Boolean) as string[]
   const total = impact.contacts + impact.deals
   const lines = kept.length ? [`Its ${joinAnd(kept)} will stay, with no organization.`] : []
   return { title: `Delete ${name}?`, lines: total ? [...lines, UNDO] : [UNDO], button: `Delete ${name}` }
@@ -29,14 +32,17 @@ export function organizationDeleteText(name: string, impact: OrganizationImpact)
 
 export function contactDeleteText(name: string, impact: ContactImpact): DeleteText {
   const lines: string[] = []
-  if (impact.deals) lines.push(`${possessive(name)} ${count(impact.deals, 'deal', 'deals')} will stay, with no main contact.`)
-  if (impact.activities) lines.push(`${possessive(name)} ${count(impact.activities, 'activity', 'activities')} will be deleted.`)
+  if (impact.deals)
+    lines.push(`${possessive(name)} ${count(impact.deals, 'deal', 'deals')} will stay, with no main contact.`)
+  if (impact.activities)
+    lines.push(`${possessive(name)} ${count(impact.activities, 'activity', 'activities')} will be deleted.`)
   return { title: `Delete ${name}?`, lines: [...lines, UNDO], button: `Delete ${name}` }
 }
 
 export function dealDeleteText(name: string, impact: DealImpact): DeleteText {
   const lines: string[] = []
-  if (impact.timeline_entries) lines.push(`Its ${count(impact.timeline_entries, 'timeline entry', 'timeline entries')} will be deleted.`)
+  if (impact.timeline_entries)
+    lines.push(`Its ${count(impact.timeline_entries, 'timeline entry', 'timeline entries')} will be deleted.`)
   if (impact.won) lines.push(`It was won, so its ${money(impact.value)} will leave the dashboard's revenue.`)
   return { title: `Delete ${name}?`, lines: [...lines, UNDO], button: `Delete ${name}` }
 }

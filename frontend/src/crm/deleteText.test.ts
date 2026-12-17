@@ -8,8 +8,12 @@ describe('the R8.1 sentences', () => {
       lines: ['Its 4 contacts and 3 deals will stay, with no organization.', "This can't be undone."],
       button: 'Delete Northwind Ltd',
     })
-    expect(organizationDeleteText('Acme', { contacts: 1, deals: 0 }).lines[0]).toBe('Its 1 contact will stay, with no organization.')
-    expect(organizationDeleteText('Acme', { contacts: 0, deals: 1 }).lines[0]).toBe('Its 1 deal will stay, with no organization.')
+    expect(organizationDeleteText('Acme', { contacts: 1, deals: 0 }).lines[0]).toBe(
+      'Its 1 contact will stay, with no organization.',
+    )
+    expect(organizationDeleteText('Acme', { contacts: 0, deals: 1 }).lines[0]).toBe(
+      'Its 1 deal will stay, with no organization.',
+    )
     expect(organizationDeleteText('Acme', { contacts: 0, deals: 0 }).lines).toEqual(["This can't be undone."])
   })
 

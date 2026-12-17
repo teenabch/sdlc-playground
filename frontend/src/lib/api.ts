@@ -41,12 +41,12 @@ export class BackendUnreachableError extends Error {
 export const UNREACHABLE_HEADER = 'X-Accountable-Unreachable'
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+type Options = { method?: Method; body?: unknown; signal?: AbortSignal }
 
-export async function api<T>(path: string, options: { method?: Method; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
-  const { method = 'GET', body, signal } = options
-  let reply: Response
+/** Sends the request. A request that never reaches the backend is BackendUnreachableError. */
+async function send(path: string, { method = 'GET', body, signal }: Options): Promise<Response> {
   try {
-    reply = await fetch(`/api${path}`, {
+    return await fetch(`/api${path}`, {
       method,
       signal,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
@@ -56,18 +56,27 @@ export async function api<T>(path: string, options: { method?: Method; body?: un
     if (signal?.aborted) throw error
     throw new BackendUnreachableError()
   }
+}
 
+const isObject = (data: unknown): data is Record<string, unknown> => typeof data === 'object' && data !== null
+
+/** The error for a reply that isn't a success. */
+function replyError(reply: Response, data: unknown): Error {
+  const detail = isObject(data) && typeof data.detail === 'string' ? data.detail : reply.statusText
+  if (reply.status === 404) return new NotFoundError(detail)
+  if (reply.status === 422) {
+    const errors = isObject(data) && isObject(data.errors) ? (data.errors as Record<string, string>) : {}
+    return new ValidationError(detail, errors)
+  }
+  return new ApiError(reply.status, detail || `The server replied ${reply.status}.`)
+}
+
+export async function api<T>(path: string, options: Options = {}): Promise<T> {
+  const reply = await send(path, options)
   if (reply.status === 502 && reply.headers.get(UNREACHABLE_HEADER)) throw new BackendUnreachableError()
   if (reply.status === 204) return undefined as T
-
   const data: unknown = await reply.json().catch(() => null)
-  const detail = typeof data === 'object' && data && 'detail' in data && typeof data.detail === 'string' ? data.detail : reply.statusText
-  if (reply.status === 404) throw new NotFoundError(detail)
-  if (reply.status === 422) {
-    const errors = typeof data === 'object' && data && 'errors' in data ? (data.errors as Record<string, string>) : {}
-    throw new ValidationError(detail, errors ?? {})
-  }
-  if (!reply.ok) throw new ApiError(reply.status, detail || `The server replied ${reply.status}.`)
+  if (!reply.ok) throw replyError(reply, data)
   return data as T
 }
 
@@ -97,6 +106,9 @@ export function useBackendUnreachable(): boolean {
   const cache = client.getQueryCache()
   return useSyncExternalStore(
     (onChange) => cache.subscribe(onChange),
-    () => cache.getAll().some((query) => query.state.status === 'error' && query.state.error instanceof BackendUnreachableError),
+    () =>
+      cache
+        .getAll()
+        .some((query) => query.state.status === 'error' && query.state.error instanceof BackendUnreachableError),
   )
 }

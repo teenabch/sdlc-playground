@@ -7,7 +7,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Response
-from sqlalchemy import Connection, delete, func, select, update
+from sqlalchemy import Connection, Table, delete, func, select, update
 from sqlalchemy.orm import aliased
 
 from accountable.crm import rules
@@ -59,14 +59,26 @@ def get_deal(conn: Connection, deal_id: int, today: date) -> Deal:
     return rows[0]
 
 
+def _exists(conn: Connection, table: Table, record_id: int) -> bool:
+    """Whether the table has a row with this id.
+
+    Args:
+        conn: the open connection.
+        table: the table to look in.
+        record_id: the id to look for.
+
+    Returns:
+        True if the row exists.
+    """
+    return conn.execute(select(table.c.id).where(table.c.id == record_id)).first() is not None
+
+
 def check_links(conn: Connection, values: dict) -> None:
     errors = {}
-    if values.get("organization_id") is not None:
-        if conn.execute(select(organizations.c.id).where(organizations.c.id == values["organization_id"])).first() is None:
-            errors["organization_id"] = "That organization no longer exists. Choose another."
-    if values.get("main_contact_id") is not None:
-        if conn.execute(select(contacts.c.id).where(contacts.c.id == values["main_contact_id"])).first() is None:
-            errors["main_contact_id"] = "That contact no longer exists. Choose another."
+    if values.get("organization_id") is not None and not _exists(conn, organizations, values["organization_id"]):
+        errors["organization_id"] = "That organization no longer exists. Choose another."
+    if values.get("main_contact_id") is not None and not _exists(conn, contacts, values["main_contact_id"]):
+        errors["main_contact_id"] = "That contact no longer exists. Choose another."
     if errors:
         raise FieldErrors(errors)
 
@@ -132,8 +144,14 @@ def edit_deal(deal_id: int, body: DealUpdate, conn: Conn, today: Today, now: Now
 def deal_delete_impact(deal_id: int, conn: Conn, today: Today) -> dict:
     """Its timeline entries are deleted. A won deal's revenue leaves the dashboard (R8.1)."""
     deal = get_deal(conn, deal_id, today)
-    count = lambda table: conn.execute(select(func.count()).select_from(table).where(table.c.deal_id == deal_id)).scalar_one()  # noqa: E731
-    return {"timeline_entries": count(activities) + count(stage_changes), "won": deal.stage == "won", "value": deal.value}
+    count = lambda table: conn.execute(
+        select(func.count()).select_from(table).where(table.c.deal_id == deal_id)
+    ).scalar_one()
+    return {
+        "timeline_entries": count(activities) + count(stage_changes),
+        "won": deal.stage == "won",
+        "value": deal.value,
+    }
 
 
 @router.delete("/deals/{deal_id}", status_code=204)
@@ -144,6 +162,8 @@ def delete_deal(deal_id: int, conn: Conn, today: Today) -> Response:
 
 
 @router.get("/deals/{deal_id}/timeline")
-def read_deal_timeline(deal_id: int, conn: Conn, today: Today, limit: TimelineLimit = 50, offset: TimelineOffset = 0) -> dict:
+def read_deal_timeline(
+    deal_id: int, conn: Conn, today: Today, limit: TimelineLimit = 50, offset: TimelineOffset = 0
+) -> dict:
     get_deal(conn, deal_id, today)
     return deal_timeline(conn, deal_id, limit, offset)

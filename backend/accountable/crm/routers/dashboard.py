@@ -13,7 +13,7 @@ disagree. Nothing divides by zero: an empty pipeline or funnel stage gives a sha
 """
 
 from datetime import date, datetime, time, timedelta
-from typing import Literal
+from typing import Literal, TypedDict
 
 from fastapi import APIRouter
 from sqlalchemy import Connection, and_, func, select
@@ -44,13 +44,26 @@ def share(part: int, whole: int) -> float:
     return round(part / whole, 4) if whole else 0.0
 
 
-def monthly_figures(conn: Connection, months: list[date], today: date) -> tuple[list[dict], dict]:
+class MonthFigures(TypedDict):
+    """One month of closed deals, for the revenue and won and lost charts."""
+
+    month: str
+    revenue: int
+    won: int
+    lost: int
+    current: bool
+
+
+def monthly_figures(conn: Connection, months: list[date], today: date) -> tuple[list[MonthFigures], dict]:
     closed = conn.execute(
         select(deals.c.stage, deals.c.value, deals.c.close_date).where(
             deals.c.stage.in_(rules.CLOSED_STAGES), deals.c.close_date.between(months[0], today)
         )
     ).all()
-    series = {(m.year, m.month): {"month": m.isoformat()[:7], "revenue": 0, "won": 0, "lost": 0, "current": False} for m in months}
+    series = {
+        (m.year, m.month): MonthFigures(month=m.isoformat()[:7], revenue=0, won=0, lost=0, current=False)
+        for m in months
+    }
     series[(today.year, today.month)]["current"] = True
     for deal in closed:
         figures = series[(deal.close_date.year, deal.close_date.month)]
@@ -70,12 +83,21 @@ def monthly_figures(conn: Connection, months: list[date], today: date) -> tuple[
 
 def pipeline_figures(conn: Connection, today: date) -> dict:
     open_deals = conn.execute(
-        select(deals.c.stage, deals.c.value, deals.c.probability, deals.c.close_date).where(deals.c.stage.in_(rules.OPEN_STAGES))
+        select(deals.c.stage, deals.c.value, deals.c.probability, deals.c.close_date).where(
+            deals.c.stage.in_(rules.OPEN_STAGES)
+        )
     ).all()
     stages = []
     for key in rules.OPEN_STAGES:
         in_stage = [d for d in open_deals if d.stage == key]
-        stages.append({"stage": key, "label": rules.STAGE_BY_KEY[key].label, "value": sum(d.value for d in in_stage), "count": len(in_stage)})
+        stages.append(
+            {
+                "stage": key,
+                "label": rules.STAGE_BY_KEY[key].label,
+                "value": sum(d.value for d in in_stage),
+                "count": len(in_stage),
+            }
+        )
     value = sum(d.value for d in open_deals)
     expected = sum(rules.expected_revenue(d.value, d.probability) for d in open_deals)
     return {
@@ -91,7 +113,9 @@ def pipeline_figures(conn: Connection, today: date) -> dict:
 def funnel_figures(conn: Connection, since: datetime) -> list[dict]:
     created = conn.execute(select(deals.c.id, deals.c.stage, deals.c.value).where(deals.c.created_at >= since)).all()
     order = {key: index for index, key in enumerate(FUNNEL_STAGES)}
-    furthest = {d.id: order.get(d.stage, 0) for d in created}  # Lost is ignored: it counts as New until history says more
+    furthest = {
+        d.id: order.get(d.stage, 0) for d in created
+    }  # Lost is ignored: it counts as New until history says more
     if created:
         reached = conn.execute(
             select(stage_changes.c.deal_id, stage_changes.c.from_stage, stage_changes.c.to_stage).where(
@@ -107,13 +131,15 @@ def funnel_figures(conn: Connection, since: datetime) -> list[dict]:
     for index, key in enumerate(FUNNEL_STAGES):
         at_least = [d for d in created if furthest[d.id] >= index]
         value = sum(d.value for d in at_least)
-        funnel.append({
-            "stage": key,
-            "label": rules.STAGE_BY_KEY[key].label,
-            "value": value,
-            "count": len(at_least),
-            "share_of_previous": None if previous is None else share(value, previous),
-        })
+        funnel.append(
+            {
+                "stage": key,
+                "label": rules.STAGE_BY_KEY[key].label,
+                "value": value,
+                "count": len(at_least),
+                "share_of_previous": None if previous is None else share(value, previous),
+            }
+        )
         previous = value
     return funnel
 
@@ -125,17 +151,26 @@ def follow_up_figures(conn: Connection, today: date) -> dict:
     horizon = today + timedelta(days=FOLLOW_UP_DAYS)
     rows = conn.execute(
         select(
-            activities.c.id, activities.c.type, activities.c.description, activities.c.follow_up_date,
-            activities.c.contact_id, contact.c.name.label("contact_name"),
-            activities.c.deal_id, deal.c.name.label("deal_name"),
+            activities.c.id,
+            activities.c.type,
+            activities.c.description,
+            activities.c.follow_up_date,
+            activities.c.contact_id,
+            contact.c.name.label("contact_name"),
+            activities.c.deal_id,
+            deal.c.name.label("deal_name"),
         )
         .select_from(
-            activities.outerjoin(contact, activities.c.contact_id == contact.c.id).outerjoin(deal, activities.c.deal_id == deal.c.id)
+            activities.outerjoin(contact, activities.c.contact_id == contact.c.id).outerjoin(
+                deal, activities.c.deal_id == deal.c.id
+            )
         )
         .where(pending, activities.c.follow_up_date <= horizon)
         .order_by(activities.c.follow_up_date, activities.c.id)
     ).all()
-    later = conn.execute(select(func.count()).select_from(activities).where(pending, activities.c.follow_up_date > horizon)).scalar_one()
+    later = conn.execute(
+        select(func.count()).select_from(activities).where(pending, activities.c.follow_up_date > horizon)
+    ).scalar_one()
 
     def item(row) -> dict:
         return {
@@ -162,7 +197,7 @@ def follow_up_figures(conn: Connection, today: date) -> dict:
 
 
 @router.get("/dashboard")
-def read_dashboard(conn: Conn, today: Today, now: Now, range: RangeKey = "12m") -> dict:  # noqa: A002
+def read_dashboard(conn: Conn, today: Today, now: Now, range: RangeKey = "12m") -> dict:
     months = range_months(range, today)
     monthly, totals = monthly_figures(conn, months, today)
     since = rules.to_stored(datetime.combine(months[0], time()).astimezone())

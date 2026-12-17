@@ -20,7 +20,16 @@ function Reader({ fails }: { fails: Error | null }) {
 
 function renderShell(fails: Error | null) {
   const router = createMemoryRouter([
-    { path: '/', element: <Shell nav={[{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }]} search={<input aria-label="Search" />} />, children: [{ index: true, element: <Reader fails={fails} /> }] },
+    {
+      path: '/',
+      element: (
+        <Shell
+          nav={[{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }]}
+          search={<input aria-label="Search" />}
+        />
+      ),
+      children: [{ index: true, element: <Reader fails={fails} /> }],
+    },
   ])
   render(
     <QueryClientProvider client={createQueryClient()}>
@@ -32,7 +41,9 @@ function renderShell(fails: Error | null) {
 describe('Shell', () => {
   it('shows the connection-lost banner while a read fails as unreachable', async () => {
     renderShell(new BackendUnreachableError())
-    expect(await screen.findByRole('alert')).toHaveTextContent("Can't reach Accountable. Check that it's still running.")
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Can't reach Accountable. Check that it's still running.",
+    )
   })
 
   it('shows no banner for other failures', async () => {

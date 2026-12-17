@@ -530,6 +530,9 @@ pyproject.toml, uv.lock           backend/accountable/ as an installable package
 vitest.config.ts                  two projects: frontend/ and scripts/*.test.mjs
 playwright.config.ts              Chrome, the test servers on 5174 and 8766, no server reuse
 .gitignore                        node_modules, .venv, data/*.db, test output
+.prettierrc.json                  Prettier for frontend/: no semicolons, single quotes, 120 wide
+.gitleaks.toml                    gitleaks' default rules, allowing the git-ignored .env
+tools/eslint/                     ESLint for frontend/, its own package so typescript-eslint gets TypeScript 6
 shared/
   expected-revenue-cases.json     cases read by both the pytest and Vitest suites
 scripts/                          Node built-ins only, so they run before npm install
@@ -537,6 +540,7 @@ scripts/                          Node built-ins only, so they run before npm in
   dev.mjs                         npm run dev: setup, new database if needed, both servers, prints the address
   data.mjs                        npm run seed and npm run empty: setup, counts, asks, --yes
   test.mjs                        npm test: setup, type check, Vitest, pytest, Playwright, fails if any fail
+  check.mjs                       npm run check: format, lint, complexity, types, secrets, npm test with coverage
   setup.test.mjs                  tests for the install-if-stale and version checks, run by Vitest
 backend/accountable/
   main.py                         app, trusted hosts, JSON-only check, startup, one router per area
@@ -641,6 +645,9 @@ docs/screenshots/                 screenshots from browser checks
 | `npm run seed` | Resets to the sample data, after asking |
 | `npm run empty` | Empties the database, after asking |
 | `npm test` | Sets up if needed, runs the type check and all tests, and fails if any fail |
+| `npm run check` | Prettier, ESLint, ruff format and check, ty, gitleaks, then `npm test` with at least 80% unit test coverage; fails if any fail |
+| `npm run check:quick` | The same checks without the end-to-end tests |
+| `npm run format` | Fixes the formatting with Prettier and ruff format |
 
 `scripts/dev.mjs`, using only Node built-ins:
 

@@ -24,7 +24,13 @@ type Props = {
   onPress: (dealId: number) => void
 }
 
-type ListProps = { column: Column; slotIndex: number | null; slotHeight: number; hiddenId: number | null; describedBy: string | undefined }
+type ListProps = {
+  column: Column
+  slotIndex: number | null
+  slotHeight: number
+  hiddenId: number | null
+  describedBy: string | undefined
+}
 
 /**
  * The column's cards. Kept apart from the column's droppable, whose hook redraws it each time
@@ -35,7 +41,18 @@ const CardList = memo(function CardList({ column, slotIndex, slotHeight, hiddenI
   const compact = !column.is_open
   const cards = hiddenId === null ? column.deals : column.deals.filter((card) => card.id !== hiddenId)
   const items = cards.map((card) => <DealCard key={card.id} card={card} compact={compact} describedBy={describedBy} />)
-  if (slotIndex !== null) items.splice(slotIndex, 0, <div key="slot" data-slot aria-hidden="true" className="flex-none animate-slot rounded-card bg-ink/[7%]" style={{ height: slotHeight }} />)
+  if (slotIndex !== null)
+    items.splice(
+      slotIndex,
+      0,
+      <div
+        key="slot"
+        data-slot
+        aria-hidden="true"
+        className="flex-none animate-slot rounded-card bg-ink/[7%]"
+        style={{ height: slotHeight }}
+      />,
+    )
   return (
     <>
       {items}
@@ -69,11 +86,22 @@ export const BoardColumn = memo(function BoardColumn({ column, slot, hiddenId, o
   }, [listeners, onPress])
 
   return (
-    <section ref={setNodeRef} aria-label={`${info.label} column`} data-stage={column.stage} className="flex min-h-0 min-w-0 flex-col gap-2">
-      <div className="flex-none rounded-block px-3.5 py-3" style={{ background: info.blockFill, color: info.blockText }}>
+    <section
+      ref={setNodeRef}
+      aria-label={`${info.label} column`}
+      data-stage={column.stage}
+      className="flex min-h-0 min-w-0 flex-col gap-2"
+    >
+      <div
+        className="flex-none rounded-block px-3.5 py-3"
+        style={{ background: info.blockFill, color: info.blockText }}
+      >
         <div className="flex items-center gap-2 text-body font-semibold">
           <h2 className="m-0 truncate text-body font-semibold">{info.label}</h2>
-          <span className="nums text-small font-medium opacity-85" aria-label={`${column.count} ${column.count === 1 ? 'deal' : 'deals'}`}>
+          <span
+            className="nums text-small font-medium opacity-85"
+            aria-label={`${column.count} ${column.count === 1 ? 'deal' : 'deals'}`}
+          >
             {column.count}
           </span>
           <button
@@ -88,7 +116,9 @@ export const BoardColumn = memo(function BoardColumn({ column, slot, hiddenId, o
           </button>
         </div>
         <div className="nums mt-1.5 truncate text-column font-medium">{money(column.value)}</div>
-        <div className="nums truncate text-small opacity-90">{column.expected_revenue !== null ? `${money(column.expected_revenue)} expected` : 'Last 30 days'}</div>
+        <div className="nums truncate text-small opacity-90">
+          {column.expected_revenue !== null ? `${money(column.expected_revenue)} expected` : 'Last 30 days'}
+        </div>
       </div>
       <div
         ref={(element) => {
@@ -99,7 +129,13 @@ export const BoardColumn = memo(function BoardColumn({ column, slot, hiddenId, o
         className="scroll-quiet flex min-h-0 flex-1 flex-col overflow-y-auto pb-1"
         style={{ gap: CARD_GAP }}
       >
-        <CardList column={column} slotIndex={slot?.index ?? null} slotHeight={slot?.height ?? 0} hiddenId={hiddenId} describedBy={describedBy} />
+        <CardList
+          column={column}
+          slotIndex={slot?.index ?? null}
+          slotHeight={slot?.height ?? 0}
+          hiddenId={hiddenId}
+          describedBy={describedBy}
+        />
       </div>
     </section>
   )

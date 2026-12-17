@@ -15,10 +15,27 @@ import { organizationDeleteText } from '../deleteText'
 import { ContactForm } from '../forms/ContactForm'
 import { DealForm } from '../forms/DealForm'
 import { OrganizationForm } from '../forms/OrganizationForm'
-import { useDeleteImpact, useDeleteRecord, useOrganization, type OrganizationDetail, type OrganizationImpact } from '../queries'
+import {
+  useDeleteImpact,
+  useDeleteRecord,
+  useOrganization,
+  type OrganizationDetail,
+  type OrganizationImpact,
+} from '../queries'
 import { Timeline } from '../Timeline'
 import { dealSavedMessage } from './DealsPage'
-import { ContactRow, DealRow, DetailList, isMissing, LinkedList, linkClass, Panel, RecordBody, RecordMissing, useRecordId } from './recordParts'
+import {
+  ContactRow,
+  DealRow,
+  DetailList,
+  isMissing,
+  LinkedList,
+  linkClass,
+  Panel,
+  RecordBody,
+  RecordMissing,
+  useRecordId,
+} from './recordParts'
 
 export function OrganizationPage() {
   const id = useRecordId()
@@ -77,7 +94,12 @@ function OrganizationDetailView({ organization }: { organization: OrganizationDe
                     ) : null,
                   },
                   { label: 'Industry', value: organization.industry },
-                  { label: 'Notes', value: organization.notes ? <span className="whitespace-pre-line">{organization.notes}</span> : null },
+                  {
+                    label: 'Notes',
+                    value: organization.notes ? (
+                      <span className="whitespace-pre-line">{organization.notes}</span>
+                    ) : null,
+                  },
                 ]}
               />
             </Panel>
@@ -90,7 +112,11 @@ function OrganizationDetailView({ organization }: { organization: OrganizationDe
                 </Button>
               }
             >
-              <LinkedList items={organization.contacts} empty="No contacts here yet." render={(contact) => <ContactRow key={contact.id} contact={contact} />} />
+              <LinkedList
+                items={organization.contacts}
+                empty="No contacts here yet."
+                render={(contact) => <ContactRow key={contact.id} contact={contact} />}
+              />
             </Panel>
             <Panel
               title="Deals"
@@ -101,7 +127,11 @@ function OrganizationDetailView({ organization }: { organization: OrganizationDe
                 </Button>
               }
             >
-              <LinkedList items={organization.deals} empty="No deals here yet." render={(deal) => <DealRow key={deal.id} deal={deal} />} />
+              <LinkedList
+                items={organization.deals}
+                empty="No deals here yet."
+                render={(deal) => <DealRow key={deal.id} deal={deal} />}
+              />
             </Panel>
           </>
         }

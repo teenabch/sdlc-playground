@@ -11,7 +11,14 @@ import { QueryState } from '../../components/QueryState'
 import { statusLabel, StatusChip } from '../chips'
 import { contactDeleteText } from '../deleteText'
 import { ContactForm } from '../forms/ContactForm'
-import { useContacts, useDeleteImpact, useDeleteRecord, type Contact, type ContactImpact, type Status } from '../queries'
+import {
+  useContacts,
+  useDeleteImpact,
+  useDeleteRecord,
+  type Contact,
+  type ContactImpact,
+  type Status,
+} from '../queries'
 
 const STATUS_ORDER: Record<Status, number> = { lead: 0, qualified: 1, customer: 2 }
 const FILTERS: (Status | 'all')[] = ['all', 'lead', 'qualified', 'customer']
@@ -20,15 +27,40 @@ const searchFields = (c: Contact) => [c.name, c.email]
 
 const columns: TableColumn<Contact>[] = [
   { id: 'name', header: 'Name', sortValue: (c) => c.name },
-  { id: 'organization', header: 'Organization', sortValue: (c) => c.organization_name ?? undefined, cell: (c) => c.organization_name ?? <None /> },
+  {
+    id: 'organization',
+    header: 'Organization',
+    sortValue: (c) => c.organization_name ?? undefined,
+    cell: (c) => c.organization_name ?? <None />,
+  },
   { id: 'job_title', header: 'Job title', sortValue: (c) => c.job_title ?? undefined },
   { id: 'email', header: 'Email', sortValue: (c) => c.email ?? undefined },
-  { id: 'phone', header: 'Phone', width: 'w-36', sortValue: (c) => c.phone ?? undefined, cell: (c) => (c.phone ? <span className="nums text-number">{c.phone}</span> : <None />) },
-  { id: 'status', header: 'Status', width: 'w-28', sortValue: (c) => STATUS_ORDER[c.status], cell: (c) => <StatusChip status={c.status} /> },
+  {
+    id: 'phone',
+    header: 'Phone',
+    width: 'w-36',
+    sortValue: (c) => c.phone ?? undefined,
+    cell: (c) => (c.phone ? <span className="nums text-number">{c.phone}</span> : <None />),
+  },
+  {
+    id: 'status',
+    header: 'Status',
+    width: 'w-28',
+    sortValue: (c) => STATUS_ORDER[c.status],
+    cell: (c) => <StatusChip status={c.status} />,
+  },
 ]
 
 /** All, Lead, Qualified and Customer, each with its count among the rows the search matches (R2.6). */
-function StatusFilter({ rows, value, onChange }: { rows: Contact[]; value: Status | 'all'; onChange: (value: Status | 'all') => void }) {
+function StatusFilter({
+  rows,
+  value,
+  onChange,
+}: {
+  rows: Contact[]
+  value: Status | 'all'
+  onChange: (value: Status | 'all') => void
+}) {
   const search = useTableSearch()
   const matching = rows.filter((c) => matchesSearch(searchFields(c), search))
   return (
@@ -105,7 +137,11 @@ export function ContactsPage() {
         )}
       </QueryState>
 
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} title={editing === 'new' ? 'Add contact' : 'Edit contact'}>
+      <Dialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        title={editing === 'new' ? 'Add contact' : 'Edit contact'}
+      >
         {editing !== null && (
           <ContactForm
             contact={editing === 'new' ? undefined : editing}

@@ -3,12 +3,21 @@
 // shown is what's saved.
 
 import { useRef, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Field, Select, TextInput } from '../../components/Field'
 import { FormFrame } from '../../components/FormFrame'
 import { useToday } from '../../lib/useToday'
-import { isOpenStage, STAGES, stageChangeDefaults } from '../deals'
-import { saveDeal, useContacts, useOrganizations, useWrite, type Deal, type DealInput, type DealSaved, type StageKey } from '../queries'
+import { isOpenStage, STAGE, STAGES, stageChangeDefaults } from '../deals'
+import {
+  saveDeal,
+  useContacts,
+  useOrganizations,
+  useWrite,
+  type Deal,
+  type DealInput,
+  type DealSaved,
+  type StageKey,
+} from '../queries'
 import { showSaveError, useCloseIfListsFail } from './formSupport'
 import { ContactPicker, contactOptions, OrganizationPicker, organizationOptions } from './pickers'
 
@@ -40,6 +49,50 @@ type Props = {
   onCancel: () => void
 }
 
+/** The values of the deal being edited. */
+const editValues = (deal: Deal): Values => ({
+  name: deal.name,
+  organization_id: deal.organization_id,
+  main_contact_id: deal.main_contact_id,
+  stage: deal.stage,
+  value: String(deal.value),
+  probability: String(deal.probability),
+  close_date: deal.close_date,
+})
+
+/** A new deal's values: what the Add button knows, and the stage's probability and close date. */
+function addValues(initial: Partial<DealInput>, today: string): Values {
+  const stage = initial.stage ?? 'new'
+  const defaults = stageChangeDefaults({ stage: 'new', probability: 5, close_date: '' }, stage, today)
+  return {
+    name: initial.name ?? '',
+    organization_id: initial.organization_id ?? null,
+    main_contact_id: initial.main_contact_id ?? null,
+    stage,
+    value: '',
+    probability: String(defaults.probability),
+    close_date: initial.close_date ?? defaults.close_date,
+  }
+}
+
+/** What the stage decides about the fields: Won and Lost fix the probability, and close by today. */
+function stageFields(stage: StageKey, today: string) {
+  if (isOpenStage(stage)) {
+    return {
+      probabilityHint: undefined,
+      probabilityFixed: false,
+      closeLabel: 'Expected close date',
+      latestClose: undefined,
+    }
+  }
+  return {
+    probabilityHint: `Fixed at ${STAGE[stage].probability}% for ${STAGE[stage].label}.`,
+    probabilityFixed: true,
+    closeLabel: 'Close date',
+    latestClose: today,
+  }
+}
+
 export function DealForm({ deal, initial = {}, onSaved, onCancel }: Props) {
   const today = useToday()
   const organizations = useOrganizations()
@@ -48,22 +101,13 @@ export function DealForm({ deal, initial = {}, onSaved, onCancel }: Props) {
   const [formError, setFormError] = useState<string | null>(null)
   useCloseIfListsFail(organizations.isError || contacts.isError, onCancel, 'organizations and contacts')
 
-  const startStage = deal?.stage ?? initial.stage ?? 'new'
-  const startDefaults = stageChangeDefaults({ stage: 'new', probability: 5, close_date: '' }, startStage, today)
-  const { register, control, handleSubmit, setError, setValue, getValues, watch, formState } = useForm<Values>({
-    defaultValues: {
-      name: deal?.name ?? initial.name ?? '',
-      organization_id: deal ? deal.organization_id : (initial.organization_id ?? null),
-      main_contact_id: deal ? deal.main_contact_id : (initial.main_contact_id ?? null),
-      stage: startStage,
-      value: deal ? String(deal.value) : '',
-      probability: String(deal?.probability ?? startDefaults.probability),
-      close_date: deal?.close_date ?? initial.close_date ?? startDefaults.close_date,
-    },
+  const { register, control, handleSubmit, setError, setValue, getValues, formState } = useForm<Values>({
+    defaultValues: deal ? editValues(deal) : addValues(initial, today),
   })
   const errors = formState.errors
-  const stage = watch('stage')
-  const organizationId = watch('organization_id')
+  const stage = useWatch({ control, name: 'stage' })
+  const organizationId = useWatch({ control, name: 'organization_id' })
+  const fields = stageFields(stage, today)
   // On create an organization is required. On edit, only if the deal still has one.
   const organizationRequired = !deal || deal.organization_id !== null
 
@@ -75,7 +119,11 @@ export function DealForm({ deal, initial = {}, onSaved, onCancel }: Props) {
   const openCloseDate = useRef<string | null>(null)
 
   const changeStage = (next: StageKey) => {
-    const current = { stage: getValues('stage'), probability: Number(getValues('probability')), close_date: getValues('close_date') }
+    const current = {
+      stage: getValues('stage'),
+      probability: Number(getValues('probability')),
+      close_date: getValues('close_date'),
+    }
     if (isOpenStage(current.stage)) openCloseDate.current = current.close_date
     else if (isOpenStage(next) && openCloseDate.current !== null) current.close_date = openCloseDate.current
     const filled = stageChangeDefaults(current, next, today)
@@ -87,8 +135,12 @@ export function DealForm({ deal, initial = {}, onSaved, onCancel }: Props) {
   const chooseContact = (contactId: number | null, theirOrganization?: number | null) => {
     setValue('main_contact_id', contactId)
     // Choosing a contact fills in a blank organization with theirs.
-    const organization = theirOrganization !== undefined ? theirOrganization : (contacts.data?.find((c) => c.id === contactId)?.organization_id ?? null)
-    if (getValues('organization_id') === null && organization !== null) setValue('organization_id', organization, { shouldValidate: formState.isSubmitted })
+    const organization =
+      theirOrganization !== undefined
+        ? theirOrganization
+        : (contacts.data?.find((c) => c.id === contactId)?.organization_id ?? null)
+    if (getValues('organization_id') === null && organization !== null)
+      setValue('organization_id', organization, { shouldValidate: formState.isSubmitted })
   }
 
   const submit = handleSubmit(async (values) => {
@@ -116,7 +168,13 @@ export function DealForm({ deal, initial = {}, onSaved, onCancel }: Props) {
     <FormFrame onSubmit={submit} onCancel={onCancel} submitLabel="Save deal" error={formError}>
       <Field label="Name" required error={errors.name?.message}>
         {({ id, describedBy, invalid }) => (
-          <TextInput id={id} aria-describedby={describedBy} aria-invalid={invalid} autoFocus {...register('name', { validate: (v) => v.trim() !== '' || MESSAGES.name })} />
+          <TextInput
+            id={id}
+            aria-describedby={describedBy}
+            aria-invalid={invalid}
+            data-autofocus
+            {...register('name', { validate: (v) => v.trim() !== '' || MESSAGES.name })}
+          />
         )}
       </Field>
       <div className="grid grid-cols-2 gap-4">
@@ -166,7 +224,13 @@ export function DealForm({ deal, initial = {}, onSaved, onCancel }: Props) {
       <div className="grid grid-cols-2 gap-4">
         <Field label="Stage" required error={errors.stage?.message}>
           {({ id, describedBy, invalid }) => (
-            <Select id={id} aria-describedby={describedBy} aria-invalid={invalid} value={stage} onChange={(e) => changeStage(e.target.value as StageKey)}>
+            <Select
+              id={id}
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+              value={stage}
+              onChange={(e) => changeStage(e.target.value as StageKey)}
+            >
               {STAGES.map((s) => (
                 <option key={s.key} value={s.key}>
                   {s.label}
@@ -183,13 +247,16 @@ export function DealForm({ deal, initial = {}, onSaved, onCancel }: Props) {
               aria-describedby={describedBy}
               aria-invalid={invalid}
               className="nums"
-              {...register('value', { validate: (v) => /^\d+$/.test(v.trim().replaceAll(',', '')) || MESSAGES.value, setValueAs: (v: string) => v.replaceAll(',', '').trim() })}
+              {...register('value', {
+                validate: (v) => /^\d+$/.test(v.trim().replaceAll(',', '')) || MESSAGES.value,
+                setValueAs: (v: string) => v.replaceAll(',', '').trim(),
+              })}
             />
           )}
         </Field>
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Probability of close (%)" error={errors.probability?.message} hint={isOpenStage(stage) ? undefined : `Fixed at ${stage === 'won' ? 100 : 0}% for ${stage === 'won' ? 'Won' : 'Lost'}.`}>
+        <Field label="Probability of close (%)" error={errors.probability?.message} hint={fields.probabilityHint}>
           {({ id, describedBy, invalid }) => (
             <TextInput
               id={id}
@@ -197,12 +264,14 @@ export function DealForm({ deal, initial = {}, onSaved, onCancel }: Props) {
               aria-describedby={describedBy}
               aria-invalid={invalid}
               className="nums"
-              readOnly={!isOpenStage(stage)}
-              {...register('probability', { validate: (v) => (/^\d+$/.test(v.trim()) && Number(v) <= 100) || MESSAGES.probability })}
+              readOnly={fields.probabilityFixed}
+              {...register('probability', {
+                validate: (v) => (/^\d+$/.test(v.trim()) && Number(v) <= 100) || MESSAGES.probability,
+              })}
             />
           )}
         </Field>
-        <Field label={isOpenStage(stage) ? 'Expected close date' : 'Close date'} required error={errors.close_date?.message}>
+        <Field label={fields.closeLabel} required error={errors.close_date?.message}>
           {({ id, describedBy, invalid }) => (
             <TextInput
               id={id}
@@ -210,7 +279,7 @@ export function DealForm({ deal, initial = {}, onSaved, onCancel }: Props) {
               aria-describedby={describedBy}
               aria-invalid={invalid}
               className="nums"
-              max={isOpenStage(stage) ? undefined : today}
+              max={fields.latestClose}
               {...register('close_date', {
                 validate: (v) => {
                   if (!v) return MESSAGES.closeDate

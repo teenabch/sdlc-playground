@@ -24,7 +24,8 @@ function useSettled(text: string): string {
 
 /** True when a key press is going into a text field, where "/" is just a character. */
 const typingIn = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  target instanceof HTMLElement &&
+  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
 export function GlobalSearch() {
   const navigate = useNavigate()
@@ -49,7 +50,10 @@ export function GlobalSearch() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const shortcut = (event.key === 'k' || event.key === 'K') && (event.ctrlKey || event.metaKey)
-      if (shortcut || (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !typingIn(event.target))) {
+      if (
+        shortcut ||
+        (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !typingIn(event.target))
+      ) {
         event.preventDefault()
         input.current?.focus()
         input.current?.select()
@@ -67,9 +71,33 @@ export function GlobalSearch() {
   }
 
   const groups = data && [
-    { heading: 'Organizations', items: data.organizations.map((o) => ({ key: `organization-${o.id}`, to: `/organizations/${o.id}`, name: o.name, detail: o.industry })) },
-    { heading: 'Contacts', items: data.contacts.map((c) => ({ key: `contact-${c.id}`, to: `/contacts/${c.id}`, name: c.name, detail: c.organization_name ?? c.email })) },
-    { heading: 'Deals', items: data.deals.map((d) => ({ key: `deal-${d.id}`, to: `/deals/${d.id}`, name: d.name, detail: [STAGE[d.stage].label, d.organization_name].filter(Boolean).join(', ') })) },
+    {
+      heading: 'Organizations',
+      items: data.organizations.map((o) => ({
+        key: `organization-${o.id}`,
+        to: `/organizations/${o.id}`,
+        name: o.name,
+        detail: o.industry,
+      })),
+    },
+    {
+      heading: 'Contacts',
+      items: data.contacts.map((c) => ({
+        key: `contact-${c.id}`,
+        to: `/contacts/${c.id}`,
+        name: c.name,
+        detail: c.organization_name ?? c.email,
+      })),
+    },
+    {
+      heading: 'Deals',
+      items: data.deals.map((d) => ({
+        key: `deal-${d.id}`,
+        to: `/deals/${d.id}`,
+        name: d.name,
+        detail: [STAGE[d.stage].label, d.organization_name].filter(Boolean).join(', '),
+      })),
+    },
   ]
   const found = groups?.some((g) => g.items.length > 0) ?? false
 
@@ -78,7 +106,10 @@ export function GlobalSearch() {
       <Popover.Root open={shown} onOpenChange={setOpen}>
         <Popover.Anchor asChild>
           {/* The focus ring goes round the whole box, which is what reads as the search field. */}
-          <div ref={anchor} className="flex h-10 items-center gap-2.5 rounded-control bg-panel px-3.5 outline-offset-2 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-info">
+          <div
+            ref={anchor}
+            className="flex h-10 items-center gap-2.5 rounded-control bg-panel px-3.5 outline-offset-2 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-info"
+          >
             <Search className="size-4 flex-none text-ink-muted" aria-hidden="true" />
             <Command.Input
               ref={input}
@@ -99,7 +130,11 @@ export function GlobalSearch() {
               aria-keyshortcuts={isMac ? '/ Meta+K' : '/ Control+K'}
               className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-muted"
             />
-            <kbd className="nums grid h-5 min-w-5 flex-none place-items-center rounded-[5px] bg-bg px-1 text-small text-ink-muted" aria-hidden="true" title="Press / to search">
+            <kbd
+              className="nums grid h-5 min-w-5 flex-none place-items-center rounded-[5px] bg-bg px-1 text-small text-ink-muted"
+              aria-hidden="true"
+              title="Press / to search"
+            >
               /
             </kbd>
           </div>
@@ -111,18 +146,21 @@ export function GlobalSearch() {
             onOpenAutoFocus={(event) => event.preventDefault()}
             // Clicking back into the search box keeps the results open.
             onInteractOutside={(event) => anchor.current?.contains(event.target as Node) && event.preventDefault()}
-            className="z-50 min-w-80 rounded-control bg-panel p-1 shadow-dialog"
-            style={{ width: anchor.current?.offsetWidth }}
+            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-80 rounded-control bg-panel p-1 shadow-dialog"
           >
             <Command.List className="scroll-quiet max-h-[60vh] overflow-y-auto" label="Search results">
               {results.isError && !data ? (
-                <p className="m-0 px-3 py-2.5 text-label text-alert-chip">Couldn't search. Check that Accountable is still running, then try again.</p>
+                <p className="m-0 px-3 py-2.5 text-label text-alert-chip">
+                  Couldn't search. Check that Accountable is still running, then try again.
+                </p>
               ) : !data ? (
                 <Command.Loading>
                   <p className="m-0 px-3 py-2.5 text-label text-ink-muted">Searching...</p>
                 </Command.Loading>
               ) : !found ? (
-                <p className="m-0 px-3 py-2.5 text-label text-ink-muted">No organizations, contacts or deals match “{query}”.</p>
+                <p className="m-0 px-3 py-2.5 text-label text-ink-muted">
+                  No organizations, contacts or deals match “{query}”.
+                </p>
               ) : (
                 groups!.map(
                   (group) =>

@@ -40,9 +40,21 @@ export function afterIdAt(index: number, boxes: { id: number }[]): number | null
  * The move a drop makes, or null for a drop where the card already is. Columns list their
  * cards' ids without the dragged card, so its own place is its index there.
  */
-export function moveFor(dealId: number, origin: Place, target: Place, columns: Record<StageKey, number[]>): PendingMove | null {
+export function moveFor(
+  dealId: number,
+  origin: Place,
+  target: Place,
+  columns: Record<StageKey, number[]>,
+): PendingMove | null {
   if (origin.stage === target.stage && origin.index === target.index) return null
-  return { dealId, stage: target.stage, afterId: afterIdAt(target.index, columns[target.stage].map((id) => ({ id }))) }
+  return {
+    dealId,
+    stage: target.stage,
+    afterId: afterIdAt(
+      target.index,
+      columns[target.stage].map((id) => ({ id })),
+    ),
+  }
 }
 
 /** The slot's top in its column's scroll coordinates: where the card at this index starts. */
@@ -55,7 +67,12 @@ export function slotTop(index: number, boxes: CardBox[], gap: number, firstTop =
  * One arrow key during a keyboard drag: up and down move the slot within a column, left
  * and right move it to the same place in the next column, or its end. Null for other keys.
  */
-export function keyboardStep(current: Place, key: string, counts: Record<StageKey, number>, order: StageKey[]): Place | null {
+export function keyboardStep(
+  current: Place,
+  key: string,
+  counts: Record<StageKey, number>,
+  order: StageKey[],
+): Place | null {
   const column = order.indexOf(current.stage)
   switch (key) {
     case 'ArrowUp':

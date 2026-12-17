@@ -12,9 +12,16 @@ router = APIRouter()
 
 @router.get("/meta")
 def get_meta(conn: Conn) -> dict:
-    industries = conn.execute(
-        select(organizations.c.industry).where(organizations.c.industry.is_not(None)).distinct().order_by(organizations.c.industry)
-    ).scalars().all()
+    industries = (
+        conn.execute(
+            select(organizations.c.industry)
+            .where(organizations.c.industry.is_not(None))
+            .distinct()
+            .order_by(organizations.c.industry)
+        )
+        .scalars()
+        .all()
+    )
     return {
         "stages": [stage._asdict() for stage in STAGES],
         "statuses": list(STATUSES),

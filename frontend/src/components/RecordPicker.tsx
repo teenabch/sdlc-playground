@@ -5,7 +5,7 @@
 import { Command } from 'cmdk'
 import { Check, ChevronsUpDown, Plus } from 'lucide-react'
 import { Popover } from 'radix-ui'
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Dialog } from './Dialog'
 import { matchesSearch } from './DataTable'
 
@@ -29,14 +29,30 @@ type Props = {
   disabled?: boolean
 }
 
-export function RecordPicker({ id, value, options, onChange, allowNone, noun, renderAdd, invalid, describedBy, disabled }: Props) {
+/** The options, with a record just added here if the list doesn't have it yet. */
+const withAdded = (options: PickerOption[], added: PickerOption | null) =>
+  added && !options.some((o) => o.id === added.id) ? [...options, added] : options
+
+export function RecordPicker({
+  id,
+  value,
+  options,
+  onChange,
+  allowNone,
+  noun,
+  renderAdd,
+  invalid,
+  describedBy,
+  disabled,
+}: Props) {
   const [open, setOpen] = useState(false)
+  const listId = useId()
   const [search, setSearch] = useState('')
   const [adding, setAdding] = useState<string | null>(null)
   // A record just added shows by name before the lists refresh.
   const [added, setAdded] = useState<PickerOption | null>(null)
 
-  const all = added && !options.some((o) => o.id === added.id) ? [...options, added] : options
+  const all = withAdded(options, added)
   const selected = all.find((o) => o.id === value) ?? null
   const matches = all.filter((o) => matchesSearch([o.label, o.hint], search))
   const groups = [...new Set(matches.map((o) => o.group ?? ''))]
@@ -57,17 +73,25 @@ export function RecordPicker({ id, value, options, onChange, allowNone, noun, re
             type="button"
             role="combobox"
             aria-expanded={open}
+            aria-controls={open ? listId : undefined}
             aria-invalid={invalid || undefined}
             aria-describedby={describedBy}
             disabled={disabled}
             className="flex h-9 w-full items-center gap-2 rounded-control bg-bg px-3 text-left text-body aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-alert-chip disabled:opacity-60"
           >
-            <span className={`min-w-0 flex-1 truncate ${selected ? 'text-ink' : 'text-ink-muted'}`}>{selected?.label ?? 'None'}</span>
+            <span className={`min-w-0 flex-1 truncate ${selected ? 'text-ink' : 'text-ink-muted'}`}>
+              {selected?.label ?? 'None'}
+            </span>
             <ChevronsUpDown className="size-4 flex-none text-ink-muted" aria-hidden="true" />
           </button>
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content align="start" sideOffset={4} className="z-50 w-[var(--radix-popover-trigger-width)] min-w-64 rounded-control bg-panel p-1 shadow-dialog">
+          <Popover.Content
+            id={listId}
+            align="start"
+            sideOffset={4}
+            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-64 rounded-control bg-panel p-1 shadow-dialog"
+          >
             <Command shouldFilter={false} label={`Choose ${noun}`}>
               <Command.Input
                 value={search}
@@ -90,7 +114,12 @@ export function RecordPicker({ id, value, options, onChange, allowNone, noun, re
                     {matches
                       .filter((o) => (o.group ?? '') === group)
                       .map((option) => (
-                        <Item key={option.id} value={String(option.id)} onSelect={() => choose(option)} selected={option.id === value}>
+                        <Item
+                          key={option.id}
+                          value={String(option.id)}
+                          onSelect={() => choose(option)}
+                          selected={option.id === value}
+                        >
                           <span className="min-w-0 flex-1 truncate">{option.label}</span>
                           {option.hint && <span className="truncate text-small text-ink-muted">{option.hint}</span>}
                         </Item>
@@ -141,7 +170,17 @@ export function RecordPicker({ id, value, options, onChange, allowNone, noun, re
   )
 }
 
-function Item({ value, onSelect, selected, children }: { value: string; onSelect: () => void; selected?: boolean; children: ReactNode }) {
+function Item({
+  value,
+  onSelect,
+  selected,
+  children,
+}: {
+  value: string
+  onSelect: () => void
+  selected?: boolean
+  children: ReactNode
+}) {
   return (
     <Command.Item
       value={value}

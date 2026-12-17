@@ -40,7 +40,14 @@ function Segment(props: FunnelTrapezoidItem) {
           style={{ fill: STAGE[payload.stage].color }}
         />
       )}
-      <line x1={cx + (top + bottom) / 4 + 6} x2={funnelRight + 6} y1={mid} y2={mid} stroke="#B9C9CE" strokeDasharray="1 3" />
+      <line
+        x1={cx + (top + bottom) / 4 + 6}
+        x2={funnelRight + 6}
+        y1={mid}
+        y2={mid}
+        stroke="#B9C9CE"
+        strokeDasharray="1 3"
+      />
       {oneLine ? (
         <text
           x={labelX}
@@ -114,15 +121,31 @@ export function FunnelChart({ data }: { data: Dashboard }) {
   const empty = rows[0]?.value === 0
 
   return (
-    <section aria-label="Sales funnel" className="flex min-h-0 min-w-0 flex-col rounded-panel bg-panel px-5 pt-[18px] pb-4">
+    <section
+      aria-label="Sales funnel"
+      className="flex min-h-0 min-w-0 flex-col rounded-panel bg-panel px-5 pt-[18px] pb-4"
+    >
       <div className="mb-2 flex items-baseline gap-2.5">
         <h2 className="m-0 text-section font-semibold">Sales funnel</h2>
         <span className="ml-auto text-label text-ink-muted">Created in the range</span>
       </div>
       <div className="relative min-h-0 flex-1">
         {!empty && (
-          <RechartsFunnel title="Sales funnel: the value reaching each stage" desc="Use the arrow keys to read each stage. The figures are also in a table." responsive style={{ width: '100%', height: '100%' }} margin={{ top: 0, right: LABEL_WIDTH + 12, bottom: 0, left: 0 }}>
-            <Funnel data={rows} dataKey="value" nameKey="label" lastShapeType="rectangle" shape={(p: FunnelTrapezoidItem) => <Segment {...p} />} isAnimationActive={false} />
+          <RechartsFunnel
+            title="Sales funnel: the value reaching each stage"
+            desc="Use the arrow keys to read each stage. The figures are also in a table."
+            responsive
+            style={{ width: '100%', height: '100%' }}
+            margin={{ top: 0, right: LABEL_WIDTH + 12, bottom: 0, left: 0 }}
+          >
+            <Funnel
+              data={rows}
+              dataKey="value"
+              nameKey="label"
+              lastShapeType="rectangle"
+              shape={(p: FunnelTrapezoidItem) => <Segment {...p} />}
+              isAnimationActive={false}
+            />
             <Tooltip
               cursor={false}
               content={({ active, payload }) => {
@@ -137,7 +160,9 @@ export function FunnelChart({ data }: { data: Dashboard }) {
                         value: money(row.value),
                         color: STAGE[row.stage].color,
                       },
-                      ...(row.share_of_previous === null ? [] : [{ label: 'of the stage above', value: percent(row.share_of_previous) }]),
+                      ...(row.share_of_previous === null
+                        ? []
+                        : [{ label: 'of the stage above', value: percent(row.share_of_previous) }]),
                     ]}
                   />
                 )
@@ -150,7 +175,12 @@ export function FunnelChart({ data }: { data: Dashboard }) {
       <FiguresTable
         caption={`Value reaching each stage, deals created ${data.range.label === 'this year' ? 'this year' : `in the ${data.range.label}`}`}
         head={['Stage', 'Value', 'Deals', 'Share of the stage above']}
-        rows={rows.map((r) => [r.label, money(r.value), r.count, r.share_of_previous === null ? '' : percent(r.share_of_previous)])}
+        rows={rows.map((r) => [
+          r.label,
+          money(r.value),
+          r.count,
+          r.share_of_previous === null ? '' : percent(r.share_of_previous),
+        ])}
       />
     </section>
   )

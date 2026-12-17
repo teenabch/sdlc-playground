@@ -38,7 +38,11 @@ export function StageBand({ stages, linkTo }: { stages: BandStage[]; linkTo?: st
             title={label}
             className="min-w-0 overflow-hidden first:rounded-l-[6px] last:rounded-r-[6px]"
             // With nothing in the pipeline, the four blocks share the width equally.
-            style={{ flex: `${total === 0 ? 1 : Math.max(value, total * FLOOR)} 1 0`, background: info.blockFill, color: info.blockText }}
+            style={{
+              flex: `${total === 0 ? 1 : Math.max(value, total * FLOOR)} 1 0`,
+              background: info.blockFill,
+              color: info.blockText,
+            }}
           >
             {linkTo ? (
               <Link to={linkTo} aria-label={label} className={`${className} hover:brightness-95`}>

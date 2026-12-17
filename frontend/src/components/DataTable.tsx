@@ -88,6 +88,12 @@ type Props<T extends RowData> = {
   onClearFilter?: () => void
 }
 
+/** The page shown, from 0: the one asked for, or the last page if that's past the end. */
+function shownPage(asked: string | null, matchingCount: number): number {
+  const index = Math.max(0, Number(asked ?? '1') - 1 || 0)
+  return Math.min(index, Math.max(0, Math.ceil(matchingCount / PAGE_SIZE) - 1))
+}
+
 export function DataTable<T extends RowData>({
   allCount,
   rows,
@@ -111,10 +117,9 @@ export function DataTable<T extends RowData>({
   // Search covers the fields the section names, not only the columns shown. The table's
   // filter and the page count below both use this, so they always agree.
   const rowMatches = (row: T, text: string) => matchesSearch(searchFields(row), text)
-  const askedPage = Math.max(0, Number(params.get('page') ?? '1') - 1 || 0)
   // A page past the end, as after deleting the only row on the last page, shows the last one.
   const matchingCount = search.trim() ? rows.filter((row) => rowMatches(row, search)).length : rows.length
-  const pageIndex = Math.min(askedPage, Math.max(0, Math.ceil(matchingCount / PAGE_SIZE) - 1))
+  const pageIndex = shownPage(params.get('page'), matchingCount)
 
   const update = (changes: Record<string, string | null>) =>
     setParams(
@@ -185,7 +190,12 @@ export function DataTable<T extends RowData>({
             className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-muted"
           />
           {search && (
-            <button type="button" aria-label="Clear the search box" className="text-ink-muted hover:text-ink" onClick={() => update({ q: null, page: null })}>
+            <button
+              type="button"
+              aria-label="Clear the search box"
+              className="text-ink-muted hover:text-ink"
+              onClick={() => update({ q: null, page: null })}
+            >
               <X className="size-4" />
             </button>
           )}
@@ -213,69 +223,80 @@ export function DataTable<T extends RowData>({
           />
         ) : (
           <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-y-0.5 text-body">
-            <thead>
-              <tr>
-                {table.getHeaderGroups()[0].headers.map((header, index) => {
-                  const column = columns[index]
-                  const sorted = header.column.getIsSorted()
-                  return (
-                    <th
-                      key={header.id}
-                      scope="col"
-                      aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
-                      className={`h-10 px-3 text-label leading-4 font-semibold text-ink-muted ${column.numeric ? 'text-right' : 'text-left'} ${column.width ?? (column.numeric ? 'w-24' : '')}`}
-                    >
-                      <button
-                        type="button"
-                        onClick={header.column.getToggleSortingHandler()}
-                        className={`inline-flex items-center gap-1 rounded hover:text-ink ${column.numeric ? 'flex-row-reverse' : ''}`}
+            <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-y-0.5 text-body">
+              <thead>
+                <tr>
+                  {table.getHeaderGroups()[0].headers.map((header, index) => {
+                    const column = columns[index]
+                    const sorted = header.column.getIsSorted()
+                    return (
+                      <th
+                        key={header.id}
+                        scope="col"
+                        aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
+                        className={`h-10 px-3 text-label leading-4 font-semibold text-ink-muted ${column.numeric ? 'text-right' : 'text-left'} ${column.width ?? (column.numeric ? 'w-24' : '')}`}
                       >
-                        {column.header}
-                        {sorted === 'asc' && <ArrowUp className="size-3.5" aria-hidden="true" />}
-                        {sorted === 'desc' && <ArrowDown className="size-3.5" aria-hidden="true" />}
-                      </button>
-                    </th>
+                        <button
+                          type="button"
+                          onClick={header.column.getToggleSortingHandler()}
+                          className={`inline-flex items-center gap-1 rounded hover:text-ink ${column.numeric ? 'flex-row-reverse' : ''}`}
+                        >
+                          {column.header}
+                          {sorted === 'asc' && <ArrowUp className="size-3.5" aria-hidden="true" />}
+                          {sorted === 'desc' && <ArrowDown className="size-3.5" aria-hidden="true" />}
+                        </button>
+                      </th>
+                    )
+                  })}
+                  <th scope="col" className="w-20">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageRows.map((row) => {
+                  const record = row.original
+                  return (
+                    <tr
+                      key={row.id}
+                      onClick={() => navigate(rowHref(record))}
+                      className="group h-11 cursor-pointer hover:bg-bg"
+                    >
+                      {columns.map((column, index) => (
+                        <td
+                          key={column.id}
+                          className={`px-3 first:rounded-l-control ${column.numeric ? 'nums text-right text-number whitespace-nowrap' : ''} ${index === 0 ? 'font-semibold' : ''}`}
+                        >
+                          {column.numeric ? (
+                            (column.cell?.(record) ?? column.sortValue(record) ?? <None />)
+                          ) : (
+                            // Text that doesn't fit is cut off, with the full text on hover, so rows stay 44px high.
+                            <span className="block truncate" title={String(column.sortValue(record) ?? '')}>
+                              {column.cell ? column.cell(record) : (column.sortValue(record) ?? <None />)}
+                            </span>
+                          )}
+                        </td>
+                      ))}
+                      <td
+                        className="rounded-r-control px-2 text-right whitespace-nowrap"
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <IconButton label={`Edit ${rowName(record)}`} onClick={() => onEdit(record)}>
+                          <Pencil />
+                        </IconButton>
+                        <IconButton
+                          label={`Delete ${rowName(record)}`}
+                          onClick={() => onDelete(record)}
+                          className="hover:text-alert-chip"
+                        >
+                          <Trash2 />
+                        </IconButton>
+                      </td>
+                    </tr>
                   )
                 })}
-                <th scope="col" className="w-20">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageRows.map((row) => {
-                const record = row.original
-                return (
-                  <tr key={row.id} onClick={() => navigate(rowHref(record))} className="group h-11 cursor-pointer hover:bg-bg">
-                    {columns.map((column, index) => (
-                      <td
-                        key={column.id}
-                        className={`px-3 first:rounded-l-control ${column.numeric ? 'nums text-right text-number whitespace-nowrap' : ''} ${index === 0 ? 'font-semibold' : ''}`}
-                      >
-                        {column.numeric ? (
-                          (column.cell?.(record) ?? column.sortValue(record) ?? <None />)
-                        ) : (
-                          // Text that doesn't fit is cut off, with the full text on hover, so rows stay 44px high.
-                          <span className="block truncate" title={String(column.sortValue(record) ?? '')}>
-                            {column.cell ? column.cell(record) : (column.sortValue(record) ?? <None />)}
-                          </span>
-                        )}
-                      </td>
-                    ))}
-                    <td className="rounded-r-control px-2 text-right whitespace-nowrap" onClick={(event) => event.stopPropagation()}>
-                      <IconButton label={`Edit ${rowName(record)}`} onClick={() => onEdit(record)}>
-                        <Pencil />
-                      </IconButton>
-                      <IconButton label={`Delete ${rowName(record)}`} onClick={() => onDelete(record)} className="hover:text-alert-chip">
-                        <Trash2 />
-                      </IconButton>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+              </tbody>
+            </table>
           </div>
         )}
       </div>

@@ -4,12 +4,12 @@ from datetime import date, timedelta
 from types import SimpleNamespace
 
 import pytest
+from factories import AT, TODAY, add_contact, add_deal, local_time
 from sqlalchemy import select
 
 from accountable.crm import rules
 from accountable.crm.rules import change_stage, create_deal, is_late
 from accountable.crm.tables import contacts, deals, stage_changes
-from factories import AT, TODAY, add_contact, add_deal, local_time
 
 
 def deal_row(conn, deal_id):
@@ -21,13 +21,20 @@ def status_of(conn, contact_id):
 
 
 def history(conn, deal_id):
-    rows = conn.execute(select(stage_changes).where(stage_changes.c.deal_id == deal_id).order_by(stage_changes.c.id)).all()
+    rows = conn.execute(
+        select(stage_changes).where(stage_changes.c.deal_id == deal_id).order_by(stage_changes.c.id)
+    ).all()
     return [(r.from_stage, r.to_stage) for r in rows]
 
 
 def test_stages_and_their_usual_probabilities():
     assert [(s.key, s.probability) for s in rules.STAGES] == [
-        ("new", 5), ("qualified", 20), ("proposal", 40), ("negotiation", 70), ("won", 100), ("lost", 0),
+        ("new", 5),
+        ("qualified", 20),
+        ("proposal", 40),
+        ("negotiation", 70),
+        ("won", 100),
+        ("lost", 0),
     ]
     assert rules.OPEN_STAGES == ("new", "qualified", "proposal", "negotiation")
 
@@ -35,10 +42,21 @@ def test_stages_and_their_usual_probabilities():
 # The rows of the R5.2 table
 
 
-@pytest.mark.parametrize("old, new", [("new", "qualified"), ("qualified", "proposal"), ("proposal", "negotiation"), ("negotiation", "new"), ("new", "negotiation")])
+@pytest.mark.parametrize(
+    "old, new",
+    [
+        ("new", "qualified"),
+        ("qualified", "proposal"),
+        ("proposal", "negotiation"),
+        ("negotiation", "new"),
+        ("new", "negotiation"),
+    ],
+)
 def test_to_an_open_stage(conn, old, new):
     contact = add_contact(conn, status="lead")
-    deal = add_deal(conn, stage=old, probability=rules.usual_probability(old), main_contact_id=contact, close_date=date(2027, 2, 1))
+    deal = add_deal(
+        conn, stage=old, probability=rules.usual_probability(old), main_contact_id=contact, close_date=date(2027, 2, 1)
+    )
 
     result = change_stage(conn, deal, new, at=AT)
 
@@ -78,7 +96,13 @@ def test_to_lost(conn):
 @pytest.mark.parametrize("closed", ["won", "lost"])
 def test_from_won_or_lost_to_an_open_stage(conn, closed):
     contact = add_contact(conn, status="customer")
-    deal = add_deal(conn, stage=closed, probability=rules.usual_probability(closed), main_contact_id=contact, close_date=date(2026, 11, 3))
+    deal = add_deal(
+        conn,
+        stage=closed,
+        probability=rules.usual_probability(closed),
+        main_contact_id=contact,
+        close_date=date(2026, 11, 3),
+    )
 
     change_stage(conn, deal, "proposal", at=AT)
 
@@ -181,7 +205,15 @@ def test_moving_to_qualified_leaves_the_contacts_status_alone(conn):
 
 def test_a_deal_added_at_won_gets_today_and_makes_its_contact_a_customer(conn):
     contact = add_contact(conn, "Priya Shah", status="lead")
-    deal, new_customer = create_deal(conn, at=AT, name="Quick win", stage="won", value=5000, close_date=TODAY + timedelta(days=30), main_contact_id=contact)
+    deal, new_customer = create_deal(
+        conn,
+        at=AT,
+        name="Quick win",
+        stage="won",
+        value=5000,
+        close_date=TODAY + timedelta(days=30),
+        main_contact_id=contact,
+    )
     row = deal_row(conn, deal)
     assert (row.stage, row.probability, row.close_date) == ("won", 100, TODAY)
     assert status_of(conn, contact) == "customer"
@@ -199,7 +231,9 @@ def test_a_deal_added_at_an_open_stage(conn):
     deal, _ = create_deal(conn, at=AT, name="Pilot", stage="qualified", value=8000, close_date=date(2027, 3, 1))
     row = deal_row(conn, deal)
     assert (row.stage, row.probability, row.close_date) == ("qualified", 20, date(2027, 3, 1))
-    deal, _ = create_deal(conn, at=AT, name="Pilot 2", stage="qualified", value=8000, close_date=date(2027, 3, 1), probability=33)
+    deal, _ = create_deal(
+        conn, at=AT, name="Pilot 2", stage="qualified", value=8000, close_date=date(2027, 3, 1), probability=33
+    )
     assert deal_row(conn, deal).probability == 33
 
 

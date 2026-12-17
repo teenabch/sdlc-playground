@@ -43,9 +43,20 @@ function Figure({ label, value, sub }: { label: string; value: string; sub: stri
 function Summary({ board }: { board: BoardData }) {
   const open = board.columns.filter((c) => c.is_open)
   return (
-    <section aria-label="Pipeline summary" className="mb-3 grid flex-none grid-cols-[200px_200px_minmax(0,1fr)] items-center gap-5 rounded-panel bg-panel px-5 py-3.5 max-xl:grid-cols-2">
-      <Figure label="Open pipeline" value={money(board.totals.value)} sub={plural(board.totals.count, 'open deal', 'open deals')} />
-      <Figure label="Expected revenue" value={money(board.totals.expected_revenue)} sub={plural(board.totals.late_count, 'deal running late', 'deals running late')} />
+    <section
+      aria-label="Pipeline summary"
+      className="mb-3 grid flex-none grid-cols-[200px_200px_minmax(0,1fr)] items-center gap-5 rounded-panel bg-panel px-5 py-3.5 max-xl:grid-cols-2"
+    >
+      <Figure
+        label="Open pipeline"
+        value={money(board.totals.value)}
+        sub={plural(board.totals.count, 'open deal', 'open deals')}
+      />
+      <Figure
+        label="Expected revenue"
+        value={money(board.totals.expected_revenue)}
+        sub={plural(board.totals.late_count, 'deal running late', 'deals running late')}
+      />
       {/* Below 1280px the band takes a row of its own, so the strip never runs wider than the page. */}
       <div className="min-w-0 max-xl:col-span-2">
         <StageBand stages={open.map((c) => ({ stage: c.stage, value: c.value, count: c.count }))} />
@@ -61,7 +72,10 @@ export function PipelinePage() {
   const { move, moves } = useMoveDeal(pipeline.data?.startedAt)
   const [adding, setAdding] = useState<StageKey | null>(null)
 
-  const shown = useMemo(() => (pipeline.data ? { ...pipeline.data, board: applyMoves(pipeline.data.board, moves, today) } : undefined), [pipeline.data, moves, today])
+  const shown = useMemo(
+    () => (pipeline.data ? { ...pipeline.data, board: applyMoves(pipeline.data.board, moves, today) } : undefined),
+    [pipeline.data, moves, today],
+  )
 
   const onMove = useCallback(
     (next: PendingMove, card: Card) => {
@@ -87,7 +101,9 @@ export function PipelinePage() {
           </Button>
         }
       />
-      <QueryState query={{ data: shown, isError: pipeline.isError, isFetching: pipeline.isFetching, refetch: pipeline.refetch }}>
+      <QueryState
+        query={{ data: shown, isError: pipeline.isError, isFetching: pipeline.isFetching, refetch: pipeline.refetch }}
+      >
         {({ board }) => (
           <>
             <Summary board={board} />
@@ -105,7 +121,12 @@ export function PipelinePage() {
         )}
       </QueryState>
 
-      <Dialog open={adding !== null} onOpenChange={(open) => !open && setAdding(null)} title={adding ? `Add deal at ${STAGE[adding].label}` : 'Add deal'} width={600}>
+      <Dialog
+        open={adding !== null}
+        onOpenChange={(open) => !open && setAdding(null)}
+        title={adding ? `Add deal at ${STAGE[adding].label}` : 'Add deal'}
+        width={600}
+      >
         {adding && (
           <DealForm
             initial={{ stage: adding }}

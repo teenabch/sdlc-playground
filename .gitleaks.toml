@@ -1,0 +1,7 @@
+# gitleaks: the default rules, allowing the git-ignored .env, which holds local secrets on purpose.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored local environment file"
+paths = ['''(^|/)\.env$''']
