@@ -1,11 +1,10 @@
 """Organizations: list, add, read, edit, delete, delete-impact (R1, R2, R3.1, R8)."""
 
-
 from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from accountable.crm.routers.contacts import contact_rows
-from accountable.crm.routers.deals import deal_rows
+from accountable.crm.routers.deals import TimelineLimit, TimelineOffset, deal_rows
 from accountable.crm.rules import OPEN_STAGES
 from accountable.crm.schemas import (
     Organization,
@@ -16,11 +15,10 @@ from accountable.crm.schemas import (
     sent_fields,
 )
 from accountable.crm.tables import contacts, deals, organizations
-from accountable.crm.timeline import TimelineLimit, TimelineOffset, organization_timeline
+from accountable.crm.timeline import organization_timeline
 from accountable.deps import Conn, Today
 
 router = APIRouter()
-
 
 MISSING = "This organization no longer exists."
 

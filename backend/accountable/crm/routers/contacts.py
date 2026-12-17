@@ -1,17 +1,15 @@
 """Contacts: list, add, read, edit, delete, delete-impact (R1, R2, R3.2, R8)."""
 
-
 from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import Connection, delete, func, insert, select, update
 
-from accountable.crm.routers.deals import deal_rows
+from accountable.crm.routers.deals import TimelineLimit, TimelineOffset, deal_rows
 from accountable.crm.schemas import Contact, ContactCreate, ContactDetail, ContactUpdate, FieldErrors, sent_fields
 from accountable.crm.tables import activities, contacts, deals, organizations
-from accountable.crm.timeline import TimelineLimit, TimelineOffset, contact_timeline
+from accountable.crm.timeline import contact_timeline
 from accountable.deps import Conn, Today
 
 router = APIRouter()
-
 
 MISSING = "This contact no longer exists."
 

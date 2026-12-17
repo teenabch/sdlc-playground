@@ -7,18 +7,12 @@ came from.
 """
 
 from datetime import datetime
-from typing import Annotated
 
-from fastapi import Query
 from sqlalchemy import Connection, ColumnElement, String, cast, literal, null, select, union_all
 from sqlalchemy.orm import aliased
 
 from accountable.crm.rules import STAGE_BY_KEY, to_stored
 from accountable.crm.tables import activities, contacts, deals, stage_changes
-
-# The ?limit=&offset= of every timeline route.
-TimelineLimit = Annotated[int, Query(ge=1, le=200)]
-TimelineOffset = Annotated[int, Query(ge=0)]
 
 
 def _entries(activity_where: ColumnElement | None, stage_where: ColumnElement | None):

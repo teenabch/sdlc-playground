@@ -56,10 +56,6 @@ export function matchesSearch(fields: (string | null | undefined)[], search: str
   return fields.some((field) => field?.toLowerCase().includes(needle))
 }
 
-function matchingCount<T>(rows: T[], search: string, searchFields: (row: T) => (string | null | undefined)[]): number {
-  return search.trim() ? rows.filter((row) => matchesSearch(searchFields(row), search)).length : rows.length
-}
-
 /** The search text in the address, for pages that count rows outside the table. */
 export function useTableSearch(): string {
   const [params] = useSearchParams()
@@ -112,9 +108,13 @@ export function DataTable<T extends RowData>({
   const navigate = useNavigate()
   const search = params.get('q') ?? ''
   const sorting = readSort(params.get('sort'), defaultSort)
+  // Search covers the fields the section names, not only the columns shown. The table's
+  // filter and the page count below both use this, so they always agree.
+  const rowMatches = (row: T, text: string) => matchesSearch(searchFields(row), text)
   const askedPage = Math.max(0, Number(params.get('page') ?? '1') - 1 || 0)
   // A page past the end, as after deleting the only row on the last page, shows the last one.
-  const pageIndex = Math.min(askedPage, Math.max(0, Math.ceil(matchingCount(rows, search, searchFields) / PAGE_SIZE) - 1))
+  const matchingCount = search.trim() ? rows.filter((row) => rowMatches(row, search)).length : rows.length
+  const pageIndex = Math.min(askedPage, Math.max(0, Math.ceil(matchingCount / PAGE_SIZE) - 1))
 
   const update = (changes: Record<string, string | null>) =>
     setParams(
@@ -157,8 +157,7 @@ export function DataTable<T extends RowData>({
       const next = typeof updater === 'function' ? updater({ pageIndex, pageSize: PAGE_SIZE }) : updater
       update({ page: next.pageIndex ? String(next.pageIndex + 1) : null })
     },
-    // Search covers the fields the section names, not only the columns shown.
-    globalFilterFn: (row, _columnId, value) => matchesSearch(searchFields(row.original), String(value)),
+    globalFilterFn: (row, _columnId, value) => rowMatches(row.original, String(value)),
     getColumnCanGlobalFilter: (column) => column.id === columns[0]?.id,
     enableSortingRemoval: false,
     enableMultiSort: false,

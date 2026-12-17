@@ -80,7 +80,8 @@ export type Activity = {
 export type ActivityInput = {
   type: ActivityType
   description: string
-  occurred_at: string | null
+  /** Null logs a new activity at the moment it's saved. Left out, an edit keeps the stored time. */
+  occurred_at?: string | null
   follow_up_date: string | null
   contact_id?: number | null
   deal_id?: number | null

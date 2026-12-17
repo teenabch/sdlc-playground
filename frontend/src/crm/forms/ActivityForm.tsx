@@ -78,10 +78,11 @@ export function ActivityForm({ activity, on, onSaved, onCancel }: Props) {
 
   const submit = handleSubmit(async (values) => {
     setFormError(null)
-    // A time left as it was shown keeps its seconds: the box only shows minutes. A new
-    // activity is then logged at the moment it's saved, and an edited one keeps its time.
+    // The time box shows only minutes. If it's left as shown, a new activity is logged at the
+    // moment it's saved (null), and an edit leaves the time out (undefined), so the stored
+    // time is kept exactly.
     const unchanged = values.occurred_at === (activity ? startValues.occurred_at : shownNow.current)
-    const occurredAt = unchanged ? (activity ? activity.occurred_at : null) : new Date(values.occurred_at).toISOString()
+    const occurredAt = unchanged ? (activity ? undefined : null) : new Date(values.occurred_at).toISOString()
     try {
       const saved = await save.mutateAsync({
         id: activity?.id,
