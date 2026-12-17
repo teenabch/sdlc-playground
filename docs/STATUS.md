@@ -33,7 +33,7 @@ The hooks that run on their own. Update this list when one is added, changed or 
 
 | Hook | When it runs | What it does | Where |
 | --- | --- | --- | --- |
-| Pre-commit (lefthook) | `git commit` | Formats the staged files (Prettier, ruff format) and stages the fixes, then runs ESLint, ruff check, tsc, ty and gitleaks. Leaves out the tests, so it takes about 2 seconds. `npm install` sets it up, through the `prepare` script | `lefthook.yml` |
+| Pre-commit (lefthook) | `git commit` | Formats the staged files (Prettier, ruff format) and stages the fixes, then runs ESLint, ruff check, tsc, ty and gitleaks (verbose and redacted, so a finding names its file, line and rule but not the secret). Leaves out the tests, so it takes about 2 seconds. `npm install` sets it up, through the `prepare` script | `lefthook.yml` |
 | Check on stop (Claude Code `Stop`) | The agent finishes a turn | Runs `npm run check:quick`, about 35 seconds, unless nothing has changed since it last passed (a fingerprint of the git working tree, kept in `.git/agent-check-passed`), when it lets the agent stop at once. On a failure it blocks the stop and sends the failure back once only, so it can't loop, telling the agent to fix the code, not the rules, and to say what it couldn't fix. Long output is cut from the middle, keeping the first problems and the summary | `scripts/agent-check-on-stop.mjs` |
 | Protect .env (Claude Code `PreToolUse`) | Before any Edit, Write, MultiEdit, NotebookEdit, Bash or PowerShell call | Blocks any edit to a `.env` file, in any case (`.ENV` too), and any shell command that names `.env`. `.env.example` is allowed. If the hook itself fails (a crash, a timeout, bad input), the call is blocked too (`onFailure: "block"`) | `scripts/agent-guard-env.mjs` |
 

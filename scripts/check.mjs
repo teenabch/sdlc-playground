@@ -22,8 +22,8 @@ function run(cmd, args) {
 
 // The git history, then the files as they are now. .gitleaks.toml allows the git-ignored .env.
 async function gitleaks() {
-  const history = await run('gitleaks', ['git', '--no-banner', '--redact', '.'])
-  const files = await run('gitleaks', ['dir', '--no-banner', '--redact', '.'])
+  const history = await run('gitleaks', ['git', '--no-banner', '--redact', '-v', '.'])
+  const files = await run('gitleaks', ['dir', '--no-banner', '--redact', '-v', '.'])
   return history && files
 }
 

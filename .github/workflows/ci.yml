@@ -34,8 +34,8 @@ jobs:
       # Fails the run straight away if a secret is in the history or the files.
       - name: Scan for secrets
         run: |
-          gitleaks git --no-banner --redact .
-          gitleaks dir --no-banner --redact .
+          gitleaks git --no-banner --redact -v .
+          gitleaks dir --no-banner --redact -v .
 
       - uses: actions/setup-node@v7
         with:
