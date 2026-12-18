@@ -48,9 +48,18 @@ There's no backend change and no new dependency. lucide-react already has `Moon`
 | `frontend/src/crm/dashboard/RangeControl.tsx`, `frontend/src/crm/pages/ContactsPage.tsx`, `frontend/src/crm/forms/ActivityForm.tsx` | The selected segment becomes `--selected-bg` and `--selected-text`, in place of `bg-ink text-white`. |
 | `frontend/src/crm/Timeline.tsx` | Call, Email and Note icons become `text-midnight`. Delete hover becomes `--alert-text`. |
 | `frontend/src/crm/board/BoardColumn.tsx` | The slot becomes `--slot`. |
+| `frontend/src/crm/board/Board.tsx` | The dragged card's shadow becomes `shadow-(--shadow-lifted)` (Phase 2). |
 | `Field.tsx`, `ConfirmDelete.tsx`, `FormFrame.tsx`, `DataTable.tsx`, `RecordPicker.tsx` (in `frontend/src/components/`), and `crm/GlobalSearch.tsx`, `crm/board/DealCard.tsx`, `crm/pages/DealPage.tsx`, `crm/pages/DealsPage.tsx` (in `frontend/src/`) | Alert text and outlines become `--alert-text`. White text on `--alert-chip` stays as it is. |
 | `frontend/src/components/Shell.test.tsx`, `frontend/src/crm/dashboard/charts.test.tsx` | Cases added (see Proof). |
 | `frontend/src/crm/board/Board.test.tsx` | Its lifted-card selector follows the `shadow-(--shadow-lifted)` rename (Phase 2). |
+
+### Harness (from `docs/IMPROVE.md`, after the review)
+
+| File | Change |
+|---|---|
+| `scripts/plan-files.mjs`, `scripts/plan-files.test.mjs` | A check that every file the branch changes is named in this plan. |
+| `scripts/check.mjs`, `vitest.config.ts` | Run it as `npm run check`'s "plan files" step, with its coverage. |
+| `AGENTS.md`, `docs/IMPROVE.md`, `docs/REVIEW.md`, `docs/TECH_STACK.md` | The corrections from this change's round of IMPROVE.md, and the new step where the docs list what `npm run check` runs. |
 
 New tokens, with the light value each one replaces:
 

@@ -25,7 +25,7 @@ export default defineConfig({
     // start other programs are left out: the end-to-end tests run them.
     coverage: {
       provider: 'v8',
-      include: ['frontend/src/**/*.{ts,tsx}', 'scripts/setup.mjs', 'scripts/agent-hooks.mjs'],
+      include: ['frontend/src/**/*.{ts,tsx}', 'scripts/setup.mjs', 'scripts/agent-hooks.mjs', 'scripts/plan-files.mjs'],
       exclude: ['**/*.test.{ts,tsx}', 'frontend/src/test/**', 'frontend/src/main.tsx', 'frontend/src/vite-env.d.ts'],
       reporter: ['text-summary'],
       thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },

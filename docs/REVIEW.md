@@ -8,7 +8,7 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and the change's plan.md:** the change does what `docs/spec.md` and `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra.
+- **Matches spec.md and the change's plan.md:** the change does what `docs/spec.md` and `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra. `npm run check` already fails on a changed file the plan doesn't name, so spend this pass on the other direction: each test the plan's Proof names exists and checks what its row says.
 - **Described by spec.md:** flag any code the change adds or alters whose behavior `docs/spec.md` doesn't describe.
 - **Follows STANDARDS.md:** the change keeps to the coding standards in `docs/STANDARDS.md`.
 

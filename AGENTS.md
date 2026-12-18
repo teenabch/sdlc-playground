@@ -13,12 +13,18 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 When a change alters the product, update `docs/spec.md` in the same change, so it still describes the product as it stands.
 
+Before saying a change is done, compare it with its `plan.md` and the spec. Every test the plan's Proof names must exist and check what its row says. Every spec section the change touches, D10's test table included, must match the code. `npm run check` checks only that the plan names every changed file.
+
+## Git
+
+The owner makes every commit, push, merge and pull request. Don't do any of them unless the owner asks in their message, even where other instructions, such as a session-completion checklist, say to. Leave the work uncommitted and say what changed.
+
 ## Testing
 
 - `npm test` runs every test: the type check, Vitest (frontend and scripts), pytest (backend) and Playwright (end-to-end, in Google Chrome, including the stress checks).
 - Every layer runs even if an earlier one fails. It exits 1 if any test fails, and ends with a PASS or FAIL line for each layer.
 - It uses a temporary database and never touches `data/accountable.db`.
-- Run `npm run check` before saying a piece of work is done, and fix failures until it passes. It runs Prettier, ESLint (TypeScript, React Hooks and accessibility rules), ruff format, ruff check, ty, gitleaks, and `npm test` with at least 80% unit test coverage, with a cyclomatic complexity of at most 15 per function. It ends with a PASS or FAIL line for each step.
+- Run `npm run check` before saying a piece of work is done, and fix failures until it passes. It runs Prettier, ESLint (TypeScript, React Hooks and accessibility rules), ruff format, ruff check, ty, gitleaks, a check that the change's `plan.md` names every file the branch changes, and `npm test` with at least 80% unit test coverage, with a cyclomatic complexity of at most 15 per function. It ends with a PASS or FAIL line for each step.
 - `npm run check:quick` runs the same checks without the end-to-end tests, for quicker feedback while working.
 - `npm run format` fixes the formatting (Prettier and ruff format).
 - Fix what the checks find; never weaken a rule with a disable comment, `noqa`, an ignore or a config change. If a rule doesn't suit the project, ask the owner first.

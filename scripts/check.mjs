@@ -1,5 +1,5 @@
 // npm run check: formatting, lint, complexity, type checks, a secrets scan, then npm test with
-// unit test coverage of at least 80%. npm run check:quick (--quick) leaves out the end-to-end tests.
+// unit test coverage of at least 80%, and that the change's plan.md names every file the branch changes. npm run check:quick (--quick) leaves out the end-to-end tests.
 // Every step runs even when one fails, and the exit code is 1 if any failed.
 
 import path from 'node:path'
@@ -42,6 +42,8 @@ const STEPS = {
   'ruff check': () => run('uv', ['run', '--no-sync', 'ruff', 'check', 'backend']),
   ty: () => run('uv', ['run', '--no-sync', 'ty', 'check', 'backend']),
   gitleaks,
+  // Every file the branch changes is named in its change's plan.md.
+  'plan files': () => run('node', ['scripts/plan-files.mjs']),
   // The type check (tsc) is npm test's first layer.
   'npm test': () =>
     run('node', ['scripts/test.mjs', '--coverage', ...(quick ? ['typecheck', 'vitest', 'pytest'] : [])]),

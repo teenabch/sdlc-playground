@@ -574,7 +574,8 @@ scripts/                          Node built-ins only, so they run before npm in
   dev.mjs                         npm run dev: setup, new database if needed, both servers, prints the address
   data.mjs                        npm run seed and npm run empty: setup, counts, asks, --yes
   test.mjs                        npm test: setup, type check, Vitest, pytest, Playwright, fails if any fail
-  check.mjs                       npm run check: format, lint, complexity, types, secrets, npm test with coverage
+  check.mjs                       npm run check: format, lint, complexity, types, secrets, plan files, npm test with coverage
+  plan-files.mjs                  fails if the branch changes a file its change's plan.md doesn't name
   agent-hooks.mjs                 what the Claude Code hooks decide, tested by agent-hooks.test.mjs
   agent-guard-env.mjs             Claude Code PreToolUse hook: blocks any change to .env
   agent-check-on-stop.mjs         Claude Code Stop hook: runs check:quick, sends a failure back once
@@ -687,7 +688,7 @@ docs/screenshots/                 screenshots from browser checks
 | `npm run seed` | Resets to the sample data, after asking |
 | `npm run empty` | Empties the database, after asking |
 | `npm test` | Sets up if needed, runs the type check and all tests, and fails if any fail |
-| `npm run check` | Prettier, ESLint, ruff format and check, ty, gitleaks, then `npm test` with at least 80% unit test coverage; fails if any fail |
+| `npm run check` | Prettier, ESLint, ruff format and check, ty, gitleaks, that the change's `plan.md` names every changed file, then `npm test` with at least 80% unit test coverage; fails if any fail |
 | `npm run check:quick` | The same checks without the end-to-end tests |
 | `npm run format` | Fixes the formatting with Prettier and ruff format |
 | `npm install` | Also installs the lefthook git hooks, through the `prepare` script |
