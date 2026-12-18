@@ -378,7 +378,7 @@ The other colors also have tokens with a value for each mode: chart grid lines, 
 ```
 
 - A 232px left sidebar in Midnight holds the wordmark and the five sections, with `lucide-react` icons. The current section has a Sea Green dot and white text. The sidebar stays Midnight in dark mode.
-- At the foot of the sidebar, below the five sections, a "Dark mode" toggle with a `lucide-react` moon icon and a small on/off switch, in the sidebar's own colors. Screen readers hear a toggle button that is pressed or not. It's the same in both modes, so the label never changes under the pointer.
+- At the foot of the sidebar, below the five sections, a "Dark mode" toggle with a `lucide-react` moon icon and a small on/off switch. The label and icon are in the sidebar's own colors. Off, the switch is faint white with a white knob; on, it's Sea Green with a Midnight knob, like the current section's dot. Screen readers hear a toggle button that is pressed or not. It's the same in both modes, so the label never changes under the pointer.
 - The top bar sits on the page background, with no line under it, and holds the global search.
 - Routes: `/`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id` and `/pipeline`. An unknown address shows "This page no longer exists" with a link to the dashboard.
 - Which companies we deal with, who our contacts are, what's in the pipeline, what happened last with a customer and what needs doing next are each within a couple of clicks of the dashboard.
@@ -759,7 +759,7 @@ STATUS.md holds the run instructions for someone non-technical:
 | `05-timelines.spec.ts` | activities, follow-ups and stage-change entries in every timeline |
 | `06-dashboard.spec.ts` | the dashboard's figures for each range |
 | `08-newcomer.spec.ts` | each everyday question answered within a couple of clicks (D3) |
-| `09-dark-mode.spec.ts` | light by default, the toggle on every section, dark mode kept after a reload with no flash of light, no console errors in dark mode (R13) |
+| `09-dark-mode.spec.ts` | light by default and the toggle both ways; kept after a reload, with no flash of light, and through a data reset; the toggle on every screen, including missing records, unknown addresses and the connection-lost banner; switching keeps what's on screen; keyboard and focus; dialogs, pickers, search, messages and native controls; the board's and charts' dark colors; a contrast sweep of HTML text in both modes (R13) |
 | `empty-database.spec.ts` | every screen on an empty database (R10.3) |
 | `quality.spec.ts` | console, keyboard and layout (R10) |
 | `failures.spec.ts` | R11 |

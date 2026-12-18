@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Dashboard } from '../queries'
+import { StageBand } from '../StageBand'
 import { niceMax, quarterTicks } from './chartParts'
 import { FunnelChart } from './FunnelChart'
 import { RevenuePanel } from './RevenuePanel'
@@ -115,6 +116,39 @@ describe('RevenuePanel', () => {
     render(<RevenuePanel data={{ ...empty, range: { ...empty.range, key: 'ytd', label: 'this year' } }} />)
     expect(screen.getByText('No deals won this year yet.')).toBeInTheDocument()
   })
+
+  // Text on the Sea Green fill stays Midnight in both modes; text above it is ink (D4.1, R13.5).
+  it('colors each label by what it sits on: Midnight on the fill, ink above it', () => {
+    const monthly = dashboard().monthly.map((m) => (m.current ? { ...m, revenue: 15000 } : m))
+    render(<RevenuePanel data={dashboard({ monthly })} />)
+    const panel = screen.getByRole('region', { name: 'Revenue won' })
+    const labels = (axis: string) =>
+      [...panel.querySelectorAll(`.recharts-${axis}-tick-labels text`)].map((t) => [
+        t.textContent,
+        t.getAttribute('fill'),
+      ])
+
+    expect(labels('xAxis')).toEqual(['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m) => [m, 'var(--color-midnight)']))
+    // This month's $15k is the fill's top at the right-hand edge: a label centred on it is above the fill.
+    expect(labels('yAxis')).toEqual([
+      ['$0', 'var(--color-midnight)'],
+      ['$5k', 'var(--color-midnight)'],
+      ['$10k', 'var(--color-midnight)'],
+      ['$15k', 'var(--color-ink)'],
+      ['$20k', 'var(--color-ink)'],
+    ])
+    const soFar = [...panel.querySelectorAll('text')].find((t) => / so far$/.test(t.textContent ?? ''))
+    expect((soFar as SVGTextElement).style.fill).toBe('var(--color-ink)')
+  })
+
+  it('rings the hover dot in the panel color, so it reads in either mode', async () => {
+    render(<RevenuePanel data={dashboard()} />)
+    const panel = screen.getByRole('region', { name: 'Revenue won' })
+    await readWithKeys(panel)
+    const dot = panel.querySelector('circle.recharts-dot')
+    expect(dot).toHaveAttribute('fill', 'var(--color-midnight)')
+    expect(dot).toHaveAttribute('stroke', 'var(--color-panel)')
+  })
 })
 
 describe('WonLostChart', () => {
@@ -201,6 +235,35 @@ describe('FunnelChart', () => {
     render(<FunnelChart data={dashboard({ funnel, range: { ...dashboard().range, label: 'this year' } })} />)
     expect(screen.getByText('No deals created in this range yet.')).toBeInTheDocument()
     expect(table(/deals created this year/)).toBeInTheDocument()
+  })
+
+  it('keeps its text off the fills, in ink, with the shares on page-colored pills', () => {
+    render(<FunnelChart data={dashboard()} />)
+    const svg = screen.getByRole('region', { name: 'Sales funnel' }).querySelector('svg.recharts-surface') as SVGElement
+    const label = within(svg as unknown as HTMLElement).getByText('Negotiation')
+    expect((label as unknown as SVGTextElement).style.fill).toBe('var(--color-ink)')
+    const pills = svg.querySelectorAll('rect[rx="9"]')
+    expect(pills.length).toBeGreaterThan(0)
+    for (const pill of pills) expect(pill).toHaveAttribute('fill', 'var(--color-bg)')
+  })
+})
+
+describe('StageBand', () => {
+  it('prints Midnight on the bright fills, white on New and the Negotiation text token on Negotiation', () => {
+    const stages = (['new', 'qualified', 'proposal', 'negotiation'] as const).map((stage) => ({
+      stage,
+      value: 1000,
+      count: 1,
+    }))
+    render(<StageBand stages={stages} />)
+    const blocks = within(screen.getByRole('list', { name: 'Open pipeline by stage' })).getAllByRole('listitem')
+    expect(blocks.map((b) => b.style.color)).toEqual([
+      'var(--color-white)',
+      'var(--color-midnight)',
+      'var(--color-midnight)',
+      'var(--color-negotiation-text)',
+    ])
+    expect(blocks[3].style.background).toBe('var(--color-negotiation)')
   })
 })
 

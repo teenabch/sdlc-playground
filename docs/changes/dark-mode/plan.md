@@ -37,6 +37,7 @@ There's no backend change and no new dependency. lucide-react already has `Moon`
 | `frontend/src/main.tsx` | The toast uses `--toast-bg` and `--toast-text` in place of `--color-ink` and `#fff`. |
 | `frontend/src/components/Shell.tsx` | `ThemeToggle` at the foot of the sidebar. The sidebar and the logo dot change from `bg-ink` to `bg-midnight`. |
 | `frontend/src/components/Button.tsx` | The primary button's text becomes `text-midnight`. The quiet button's hover becomes `--quiet-hover`. |
+| `frontend/src/components/Checkbox.tsx` | The tick on the Sea Green box becomes `text-midnight`. |
 | `frontend/src/components/Chip.tsx` | The Lead label becomes `--info-text`. |
 | `frontend/src/components/Dialog.tsx` | The overlay becomes `--overlay`. |
 | `frontend/src/crm/deals.ts` | Block text on bright fills becomes `--midnight`. Negotiation becomes `--negotiation` and `--negotiation-text`. New's `#FFFFFF` becomes `--color-white`. |
@@ -49,6 +50,7 @@ There's no backend change and no new dependency. lucide-react already has `Moon`
 | `frontend/src/crm/board/BoardColumn.tsx` | The slot becomes `--slot`. |
 | `Field.tsx`, `ConfirmDelete.tsx`, `FormFrame.tsx`, `DataTable.tsx`, `RecordPicker.tsx` (in `frontend/src/components/`), and `crm/GlobalSearch.tsx`, `crm/board/DealCard.tsx`, `crm/pages/DealPage.tsx`, `crm/pages/DealsPage.tsx` (in `frontend/src/`) | Alert text and outlines become `--alert-text`. White text on `--alert-chip` stays as it is. |
 | `frontend/src/components/Shell.test.tsx`, `frontend/src/crm/dashboard/charts.test.tsx` | Cases added (see Proof). |
+| `frontend/src/crm/board/Board.test.tsx` | Its lifted-card selector follows the `shadow-(--shadow-lifted)` rename (Phase 2). |
 
 New tokens, with the light value each one replaces:
 
@@ -102,7 +104,7 @@ Six phases. Each ends with `npm run check:quick` passing, and Phase 5 ends with 
 ### Phase 4: end-to-end proof
 
 - [x] 1. Write `e2e/09-dark-mode.spec.ts`, including the contrast sweep.
-- [x] 2. Run the sweep in light mode first as a control. If light mode fails it today, stop and take that to the owner rather than change light mode. **Result:** light mode fails it today on two pairings that predate dark mode, a late card's close date on its tint (4.00:1) and the Lead chip's label (3.83:1). Light mode is left as it is: the sweep lets exactly those two through in light mode only, and they're with the owner (`docs/STATUS.md`).
+- [x] 2. Run the sweep in light mode first as a control. If light mode fails it today, stop and take that to the owner rather than change light mode. **Result:** light mode fails it today on two pairings that predate dark mode, a late card's close date on its tint (4.00:1) and the Lead chip's label (3.83:1). Light mode is left as it is: the sweep lets exactly those two through in light mode only, matched by their text as well as their colors, and they're with the owner (`docs/STATUS.md`).
 - [x] 3. Fix what the sweep finds in dark mode. The likely kind is text that inherits ink onto a bright fill. **Result:** the dark sweep found nothing.
 - [x] 4. Run the whole Playwright suite. **Result:** 123 passed.
 
@@ -113,7 +115,7 @@ Six phases. Each ends with `npm run check:quick` passing, and Phase 5 ends with 
 - [x] 3. Take the four screenshots.
 - [x] 4. Delete `e2e/light-unchanged.spec.ts` and its snapshots.
 - [x] 5. Update `docs/STATUS.md`, and `docs/spec.md` if needed.
-- [x] 6. **Done when** `npm run check` passes. **Result:** it passes (vitest 374, pytest 349, Playwright 123).
+- [x] 6. **Done when** `npm run check` passes. **Result:** it passes (vitest 378, pytest 349, Playwright 123).
 
 ## Risks
 
@@ -158,7 +160,7 @@ The intent's success criteria:
 | `components/Shell.test.tsx` | The toggle is in the sidebar after the five sections, on every section and on a record's address. | R13.2 |
 | `styles.test.ts` | **Contrast:** it parses `styles.css` and checks every small-text pairing in D2.2 at 4.5:1 or more in both modes, and focus ring and checkbox edge pairings at 3:1. That includes ink and muted ink on the panel and the page, each `-text` token on its chip, `--alert-text` on the late tint, `--midnight` on every bright fill, `--negotiation-text`, `--selected-text` and the toast pair. **Light unchanged:** every token's light value equals D2.2's Light column. **One place:** every variable the dark block sets exists in `@theme`. No file under `frontend/src` except `styles.css` names a hex color, `rgb(` or `hsl(`. Tests are excluded. | R13.1, R13.5, D2.2 |
 | `crm/dashboard/revenueLabels.test.ts` | A label is on the fill when its middle is below the fill's top, and off it when its middle is above. This includes the cases right at the edge and a label lying across it. | D4.1, R13.5 |
-| `crm/dashboard/charts.test.tsx` | The revenue chart's month labels and the money labels below the fill's top use `--midnight`, and those above it use `--ink`. The "so far" label uses `--ink`, and the dot is ringed in `--panel`. Text on the funnel and band fills uses `--midnight`, and on Negotiation it uses `--negotiation-text`. | D4.1, R13.4 |
+| `crm/dashboard/charts.test.tsx` | The revenue chart's month labels and the money labels below the fill's top use `--midnight`, and those above it use `--ink`. The "so far" label uses `--ink`, and the dot is ringed in `--panel`. The funnel's labels sit off its fills, in `--ink`, and its pills are `--bg`. On the stage band, text is `--midnight` on the bright fills, white on New, and `--negotiation-text` on `--negotiation`. | D4.1, R13.4 |
 
 The existing unit tests must still pass after the Phase 1 renames.
 

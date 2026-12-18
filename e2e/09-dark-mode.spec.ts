@@ -364,11 +364,14 @@ function lowContrastText(page: Page): Promise<LowContrast[]> {
 
 // Light mode had these below 4.5:1 before dark mode, and light mode mustn't change (R13.1):
 // the Lead chip's label (3.83:1) and a late card's close date on its tint (4.00:1). They're
-// left to the owner (docs/STATUS.md). Dark mode has no exceptions.
+// left to the owner (docs/STATUS.md). Each is matched by its text as well as its colors, so a
+// new text in the same colors still fails. Dark mode has no exceptions.
 const LIGHT_BEFORE_DARK_MODE = [
-  { color: 'rgb(16, 127, 164)', background: 'rgb(220, 238, 245)' },
-  { color: 'rgb(210, 62, 98)', background: 'rgb(253, 236, 241)' },
+  { text: /^Lead$/, color: 'rgb(16, 127, 164)', background: 'rgb(220, 238, 245)' },
+  { text: /^[A-Z][a-z]{2} \d{1,2}$/, color: 'rgb(210, 62, 98)', background: 'rgb(253, 236, 241)' },
 ]
+const knownInLight = (f: LowContrast) =>
+  LIGHT_BEFORE_DARK_MODE.some((known) => known.text.test(f.text) && known.color === f.color && known.background === f.background)
 
 for (const mode of ['light', 'dark'] as const) {
   test(`10. contrast sweep in ${mode} mode: every HTML text is at least 4.5:1`, async ({ page }) => {
@@ -377,9 +380,7 @@ for (const mode of ['light', 'dark'] as const) {
     await settle(page)
     if (mode === 'dark') await turnDark(page)
     const sweep = async (where: string) => {
-      const found = (await lowContrastText(page)).filter(
-        (f) => mode === 'dark' || !LIGHT_BEFORE_DARK_MODE.some((known) => known.color === f.color && known.background === f.background),
-      )
+      const found = (await lowContrastText(page)).filter((f) => mode === 'dark' || !knownInLight(f))
       expect(found, where).toEqual([])
     }
     await sweep('dashboard')
