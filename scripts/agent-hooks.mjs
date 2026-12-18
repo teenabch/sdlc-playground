@@ -1,5 +1,6 @@
 // What the Claude Code hooks decide, kept apart from reading stdin so it can be tested.
-// agent-guard-env.mjs and agent-check-on-stop.mjs are the scripts .claude/settings.json runs.
+// agent-guard-env.mjs and agent-check-on-stop.mjs are the scripts .claude/settings.json runs, and
+// agent-reviewer-bash.mjs and agent-guard-playwright-folder.mjs the ones the agent files in .claude/agents/ run.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -135,4 +136,181 @@ export async function readHookInput() {
   let input = ''
   for await (const chunk of process.stdin) input += chunk
   return JSON.parse(input)
+}
+
+// The reviewer subagent's PreToolUse hook (agent-reviewer-bash.mjs) lets its shell run only
+// commands that read. Claude Code can't limit a subagent's Bash by command, so this decides.
+// It allows a short list of programs, and for git a list of subcommands that only read.
+const READING_PROGRAMS = new Set(['cat', 'cd', 'diff', 'echo', 'file', 'grep', 'head', 'ls', 'pwd', 'stat', 'tail', 'wc'])
+const READING_GIT = new Set([
+  'blame',
+  'cat-file',
+  'describe',
+  'diff',
+  'diff-tree',
+  'grep',
+  'log',
+  'ls-files',
+  'ls-tree',
+  'merge-base',
+  'name-rev',
+  'rev-list',
+  'rev-parse',
+  'shortlog',
+  'show',
+  'show-ref',
+  'status',
+])
+// git subcommands that also write, allowed only with these words, which list. Bare branch,
+// remote and tag list too; bare stash stashes, so stash and worktree need list.
+const LISTING_GIT = {
+  branch: new Set(['-a', '--all', '-r', '--remotes', '-v', '-vv', '--list', '--show-current']),
+  remote: new Set(['-v', '--verbose']),
+  stash: new Set(['list']),
+  tag: new Set(['-l', '--list']),
+  worktree: new Set(['list']),
+}
+const NEEDS_LIST = new Set(['stash', 'worktree'])
+// Options that write a file or start another program, whatever the subcommand.
+const WRITING_GIT_OPTION = /^(--output|-O|--open-files-in-pager|--ext-diff)/
+const WRITING_FIND_OPTION = new Set(['-delete', '-exec', '-execdir', '-ok', '-okdir', '-fls', '-fprint', '-fprint0', '-fprintf'])
+// Output may only be thrown away or joined with the other stream, as in 2>&1 or 2>/dev/null.
+const HARMLESS_REDIRECT = /^>(&[12]|\s*\/dev\/null)(?=[\s;&|]|$)/
+// Unquoted, these start a subshell, a group, process substitution or input redirection.
+const NOT_RUN = new Set(['(', ')', '{', '}', '<', '`'])
+
+const READ_ONLY_REASON =
+  'The reviewer only reads, so its shell runs only commands that read: git diff, log, show, status, grep, ' +
+  'blame, ls-files and the like, and cat, head, tail, grep, ls, find, wc, sort and diff, joined by |, && or ;. ' +
+  'Redirecting into a file, $( ), backticks, subshells and anything else are stopped. Use the Read, Grep and ' +
+  'Glob tools instead, or report what you could not check.'
+
+/** Reads one character inside quotes into the word. Returns false when it would run something. */
+function readQuoted(state, command, i) {
+  const char = command[i]
+  if (state.quote === "'") {
+    if (char === "'") state.quote = null
+    else state.word += char
+    return true
+  }
+  if (char === '`' || command.startsWith('$(', i)) return false
+  if (char === '"') state.quote = null
+  else if (char === '\\') {
+    // In double quotes a backslash escapes only these; before anything else it stays.
+    const next = command[i + 1] ?? ''
+    state.word += '$`"\\'.includes(next) ? next : `\\${next}`
+    state.skip = 1
+  } else state.word += char
+  return true
+}
+
+/** Reads one unquoted character. Returns false when the command does more than run programs. */
+function readUnquoted(state, command, i, commands) {
+  const char = command[i]
+  if (NOT_RUN.has(char) || command.startsWith('$(', i)) return false
+  if (char === '>') {
+    const redirect = command.slice(i).match(HARMLESS_REDIRECT)
+    if (!redirect) return false
+    if (/^\d$/.test(state.word ?? '')) state.word = null
+    state.skip = redirect[0].length - 1
+  } else if (char === "'" || char === '"') {
+    state.quote = char
+    state.word ??= ''
+    return true
+  } else if (char === '\\') {
+    state.word = (state.word ?? '') + (command[i + 1] ?? '')
+    state.skip = 1
+    return true
+  } else if (!/[\s;&|]/.test(char)) {
+    state.word = (state.word ?? '') + char
+    return true
+  }
+  endWord(state, commands)
+  if (/[;&|\n]/.test(char) && commands.at(-1).length) commands.push([])
+  return true
+}
+
+function endWord(state, commands) {
+  if (state.word !== null) commands.at(-1).push(state.word)
+  state.word = null
+}
+
+/** Splits a shell command into its commands' words, or returns null if it does more than run them. */
+export function commandWords(command) {
+  const commands = [[]]
+  const state = { quote: null, word: null, skip: 0 }
+  for (let i = 0; i < command.length; i++) {
+    state.skip = 0
+    const read = state.quote ? readQuoted : readUnquoted
+    if (!read(state, command, i, commands)) return null
+    i += state.skip
+  }
+  if (state.quote) return null
+  endWord(state, commands)
+  return commands.filter((words) => words.length)
+}
+
+function gitReads(args) {
+  const words = args[0] === '--no-pager' ? args.slice(1) : args
+  const [subcommand, ...rest] = words
+  if (rest.some((word) => WRITING_GIT_OPTION.test(word))) return false
+  if (READING_GIT.has(subcommand)) return true
+  const listing = LISTING_GIT[subcommand]
+  if (!listing || !rest.every((word) => listing.has(word))) return false
+  return rest.length > 0 || !NEEDS_LIST.has(subcommand)
+}
+
+/** True when one command, as its words, only reads. */
+export function onlyReads([program, ...args]) {
+  if (program === 'git') return gitReads(args)
+  if (program === 'find') return !args.some((word) => WRITING_FIND_OPTION.has(word))
+  if (program === 'sort') return !args.some((word) => /^(-o|--output)/.test(word))
+  return READING_PROGRAMS.has(program)
+}
+
+/** The reviewer's PreToolUse hook answer: null lets the command run. */
+export function readOnlyReply({ tool_name: toolName, tool_input: toolInput = {} }) {
+  if (!SHELL_TOOLS.has(toolName)) return null
+  const commands = commandWords(toolInput.command ?? '')
+  if (commands && commands.length && commands.every(onlyReads)) return null
+  return {
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'deny',
+      permissionDecisionReason: READ_ONLY_REASON,
+    },
+  }
+}
+
+// ui-check's PreToolUse hook (agent-guard-playwright-folder.mjs) keeps every file a Playwright
+// tool saves inside .playwright-mcp/, which git ignores. The Playwright MCP server resolves a
+// filename the agent gives against the project folder, so a bare dashboard.png lands in the project
+// root, where the next git add . would commit it. Only names the server picks itself go into
+// .playwright-mcp/. So the filename must lead into .playwright-mcp/ from the project folder.
+const PLAYWRIGHT_FOLDER = '.playwright-mcp'
+
+const PLAYWRIGHT_FOLDER_REASON =
+  'ui-check saves files only in .playwright-mcp/, which git ignores. Start filename with that folder, such ' +
+  'as .playwright-mcp/dashboard-dark-1440.png: a bare name is saved in the project folder.'
+
+/** True when a Playwright filename, resolved against the project folder, is inside .playwright-mcp/. */
+export function inPlaywrightFolder(fileName, projectDir) {
+  const folder = path.resolve(projectDir, PLAYWRIGHT_FOLDER)
+  return path.resolve(projectDir, fileName).startsWith(folder + path.sep)
+}
+
+/** ui-check's PreToolUse hook answer: null lets the Playwright call go ahead. */
+export function playwrightFolderReply({ tool_name: toolName = '', tool_input: toolInput = {}, cwd }) {
+  if (!toolName.startsWith('mcp__playwright__')) return null
+  const fileName = toolInput.filename
+  if (fileName === undefined || fileName === null) return null
+  const projectDir = process.env.CLAUDE_PROJECT_DIR ?? cwd ?? process.cwd()
+  if (typeof fileName === 'string' && fileName && inPlaywrightFolder(fileName, projectDir)) return null
+  return {
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'deny',
+      permissionDecisionReason: PLAYWRIGHT_FOLDER_REASON,
+    },
+  }
 }

@@ -567,6 +567,8 @@ playwright.config.ts              Chrome, the test servers on 5174 and 8766, no 
 tools/eslint/                     ESLint for frontend/, its own package so typescript-eslint gets TypeScript 6
 lefthook.yml                      the git pre-commit hook: formats staged files, then lint, types and gitleaks
 .claude/settings.json             Claude Code's shared settings and hooks
+.claude/agents/reviewer.md        subagent on Sonnet: reviews the branch with docs/REVIEW.md, only reads
+.claude/agents/ui-check.md        subagent on Sonnet: checks each page in the browser against the brand and spec
 shared/
   expected-revenue-cases.json     cases read by both the pytest and Vitest suites
 scripts/                          Node built-ins only, so they run before npm install
@@ -579,6 +581,8 @@ scripts/                          Node built-ins only, so they run before npm in
   agent-hooks.mjs                 what the Claude Code hooks decide, tested by agent-hooks.test.mjs
   agent-guard-env.mjs             Claude Code PreToolUse hook: blocks any change to .env
   agent-check-on-stop.mjs         Claude Code Stop hook: runs check:quick, sends a failure back once
+  agent-reviewer-bash.mjs         the reviewer's PreToolUse hook: lets its shell run only commands that read
+  agent-guard-playwright-folder.mjs  ui-check's PreToolUse hook: keeps every file Playwright saves in .playwright-mcp/
   setup.test.mjs                  tests for the install-if-stale and version checks, run by Vitest
 backend/accountable/
   main.py                         app, trusted hosts, JSON-only check, startup, one router per area

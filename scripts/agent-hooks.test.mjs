@@ -4,7 +4,18 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { checkMemory, envGuardReply, isEnvFile, shorten, stopHookReply, treeFingerprint } from './agent-hooks.mjs'
+import {
+  checkMemory,
+  commandWords,
+  envGuardReply,
+  inPlaywrightFolder,
+  isEnvFile,
+  playwrightFolderReply,
+  readOnlyReply,
+  shorten,
+  stopHookReply,
+  treeFingerprint,
+} from './agent-hooks.mjs'
 
 const HERE = import.meta.dirname
 
@@ -235,5 +246,148 @@ describe('shorten', () => {
     expect(short.split('\n').every((line) => /^(line \d+|first problem|Summary.*|\[Some output.*|)$/.test(line))).toBe(
       true,
     )
+  })
+})
+
+describe('readOnlyReply, the reviewer shell guard', () => {
+  const bash = (command) => ({ tool_name: 'Bash', tool_input: { command } })
+
+  it.each([
+    'git diff main...HEAD',
+    'git --no-pager log --oneline main..HEAD',
+    'git show --stat HEAD',
+    'git status --short',
+    'git grep -n "useQuery(" -- frontend',
+    'git branch --show-current',
+    'git branch -a',
+    'git stash list',
+    'git worktree list',
+    'git branch',
+    'git remote -v',
+    'git tag --list',
+    'git diff --name-only 2>/dev/null',
+    "grep -rn 'a|b' docs/spec.md",
+    'grep -rn "TODO" frontend/src | head -20',
+    'cat docs/REVIEW.md && ls docs/changes',
+    'find frontend -name "*.tsx" -newer package.json',
+    'git log -p -- scripts 2>&1 | tail -50',
+    'wc -l scripts/agent-hooks.mjs; pwd',
+    'sort -u notes.txt',
+    'grep "a\\$(b)" x',
+    'echo "say \\"hi\\""',
+    'grep -n a\\|b x',
+  ])('lets %s run', (command) => expect(readOnlyReply(bash(command))).toBeNull())
+
+  it.each([
+    'git commit -am fix',
+    'git checkout main',
+    'git branch new-branch',
+    'git branch -D old',
+    'git stash',
+    'git worktree',
+    'git stash push',
+    'git tag v1',
+    'git diff --output=patch.txt',
+    'git grep -O vim foo',
+    'git -c core.pager=rm log',
+    'rm -rf node_modules',
+    'npm run format',
+    'echo hi > notes.txt',
+    'cat a >> b',
+    'git diff | tee review.md',
+    'cat $(rm -rf x)',
+    'cat "$(rm -rf x)"',
+    'cat `rm -rf x`',
+    '(cd frontend && rm x)',
+    'find . -name "*.tmp" -delete',
+    'find . -exec rm {} \\;',
+    'sort -o out.txt in.txt',
+    'X=1 cat a',
+    'cat < input',
+    'grep "unclosed',
+    '',
+  ])('stops %s', (command) => expect(denied(readOnlyReply(bash(command)))).toBe(true))
+
+  it("doesn't touch other tools", () => {
+    expect(readOnlyReply({ tool_name: 'Read', tool_input: { file_path: 'x' } })).toBeNull()
+  })
+
+  it('splits commands and keeps quoted words whole', () => {
+    expect(commandWords(`grep -n 'a | b' x 2>&1 | head -5`)).toEqual([['grep', '-n', 'a | b', 'x'], ['head', '-5']])
+    expect(commandWords('git log\ngit status')).toEqual([['git', 'log'], ['git', 'status']])
+    expect(commandWords('grep "" x')).toEqual([['grep', '', 'x']])
+  })
+
+  it('runs as the reviewer hook script', () => {
+    expect(hook('agent-reviewer-bash.mjs', bash('git diff'))).toEqual({ code: 0, reply: null })
+    const stopped = hook('agent-reviewer-bash.mjs', bash('rm -rf data'))
+    expect(stopped.code).toBe(0)
+    expect(denied(stopped.reply)).toBe(true)
+  })
+})
+
+describe('playwrightFolderReply, the ui-check screenshot guard', () => {
+  const project = path.resolve('/work/accountable')
+  const shot = (filename) => ({
+    tool_name: 'mcp__playwright__browser_take_screenshot',
+    tool_input: filename === undefined ? {} : { filename },
+    cwd: project,
+  })
+
+  afterEach(() => vi.unstubAllEnvs())
+
+  it.each([
+    '.playwright-mcp/dashboard-dark-1440.png',
+    '.playwright-mcp/ui-check/pipeline-light-1280.png',
+    './.playwright-mcp/dot.png',
+    path.join(project, '.playwright-mcp', 'absolute.png'),
+  ])('lets %s be saved', (filename) => {
+    vi.stubEnv('CLAUDE_PROJECT_DIR', project)
+    expect(playwrightFolderReply(shot(filename))).toBeNull()
+  })
+
+  it.each([
+    'dashboard-dark-1440.png',
+    'docs/screenshots/dashboard.png',
+    '.playwright-mcp',
+    '.playwright-mcp/../dashboard.png',
+    '.playwright-mcp-other/x.png',
+    '../dashboard.png',
+    '../docs/screenshots/dashboard.png',
+    path.join(project, 'dashboard.png'),
+    path.resolve('/tmp/dashboard.png'),
+    '.',
+    '',
+  ])('stops %s', (filename) => {
+    vi.stubEnv('CLAUDE_PROJECT_DIR', project)
+    expect(denied(playwrightFolderReply(shot(filename)))).toBe(true)
+  })
+
+  it('lets calls with no filename through, and ignores other tools', () => {
+    vi.stubEnv('CLAUDE_PROJECT_DIR', project)
+    expect(playwrightFolderReply(shot(undefined))).toBeNull()
+    expect(playwrightFolderReply({ tool_name: 'mcp__playwright__browser_click', tool_input: { ref: 'e1' } })).toBeNull()
+    expect(playwrightFolderReply({ tool_name: 'Write', tool_input: { filename: '../x.png' } })).toBeNull()
+  })
+
+  it('stops a filename that is not text', () => {
+    vi.stubEnv('CLAUDE_PROJECT_DIR', project)
+    expect(denied(playwrightFolderReply(shot(42)))).toBe(true)
+  })
+
+  it('uses the hook input cwd when CLAUDE_PROJECT_DIR is not set', () => {
+    vi.stubEnv('CLAUDE_PROJECT_DIR', undefined)
+    expect(playwrightFolderReply(shot(path.join(project, '.playwright-mcp', 'in.png')))).toBeNull()
+    expect(denied(playwrightFolderReply(shot(path.join(project, 'out.png'))))).toBe(true)
+    expect(inPlaywrightFolder('../no.png', project)).toBe(false)
+  })
+
+  it('runs as the ui-check hook script', () => {
+    const dir = process.env.CLAUDE_PROJECT_DIR ?? process.cwd()
+    const input = (filename) => ({ ...shot(filename), cwd: dir })
+    expect(hook('agent-guard-playwright-folder.mjs', input('.playwright-mcp/ok.png'))).toEqual({ code: 0, reply: null })
+    const stopped = hook('agent-guard-playwright-folder.mjs', input('stray.png'))
+    expect(stopped.code).toBe(0)
+    expect(denied(stopped.reply)).toBe(true)
   })
 })
