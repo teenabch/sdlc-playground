@@ -77,7 +77,7 @@ export function RecordPicker({
             aria-invalid={invalid || undefined}
             aria-describedby={describedBy}
             disabled={disabled}
-            className="flex h-9 w-full items-center gap-2 rounded-control bg-bg px-3 text-left text-body aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-alert-chip disabled:opacity-60"
+            className="flex h-9 w-full items-center gap-2 rounded-control bg-bg px-3 text-left text-body aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-alert-text disabled:opacity-60"
           >
             <span className={`min-w-0 flex-1 truncate ${selected ? 'text-ink' : 'text-ink-muted'}`}>
               {selected?.label ?? 'None'}
@@ -90,7 +90,7 @@ export function RecordPicker({
             id={listId}
             align="start"
             sideOffset={4}
-            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-64 rounded-control bg-panel p-1 shadow-dialog"
+            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-64 rounded-control bg-panel p-1 shadow-(--shadow-dialog)"
           >
             <Command shouldFilter={false} label={`Choose ${noun}`}>
               <Command.Input

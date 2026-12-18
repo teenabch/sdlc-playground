@@ -5,6 +5,7 @@ import { NavLink, Outlet } from 'react-router'
 import { useBackendUnreachable } from '../lib/api'
 import { date } from '../lib/format'
 import { useToday } from '../lib/useToday'
+import { ThemeToggle } from './ThemeToggle'
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean }
 
@@ -16,7 +17,7 @@ type Props = {
   search?: ReactNode
 }
 
-/** The app's frame: the Midnight sidebar, the top bar, and the connection-lost banner (D3, R11.1). */
+/** The app's frame: the Midnight sidebar with the mode toggle at its foot, the top bar, and the connection-lost banner (D3, R11.1). */
 export function Shell({ nav, search }: Props) {
   const today = useToday()
   const unreachable = useBackendUnreachable()
@@ -33,10 +34,10 @@ export function Shell({ nav, search }: Props) {
 
   return (
     <div className="grid h-full min-h-0 grid-cols-[232px_minmax(0,1fr)] bg-bg">
-      <aside className="flex min-h-0 flex-col gap-1 bg-ink px-3.5 py-[22px] text-ink-on-dark">
+      <aside className="flex min-h-0 flex-col gap-1 bg-midnight px-3.5 py-[22px] text-ink-on-dark">
         <div className="flex items-center gap-2.5 px-3 pb-[22px] text-[19px] leading-7 font-semibold text-white">
           <span className="grid size-[26px] place-items-center rounded-control bg-primary" aria-hidden="true">
-            <span className="size-2.5 rounded-full bg-ink" />
+            <span className="size-2.5 rounded-full bg-midnight" />
           </span>
           Accountable
         </div>
@@ -65,6 +66,7 @@ export function Shell({ nav, search }: Props) {
             </NavLink>
           ))}
         </nav>
+        <ThemeToggle />
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-col">

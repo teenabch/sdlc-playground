@@ -74,7 +74,7 @@ function StatusFilter({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(filter)}
-            className={`rounded-[6px] px-3 py-[5px] text-label font-medium ${on ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink'}`}
+            className={`rounded-[6px] px-3 py-[5px] text-label font-medium ${on ? 'bg-selected-bg text-selected-text' : 'text-ink-muted hover:text-ink'}`}
           >
             {filter === 'all' ? 'All' : statusLabel(filter)} <span className="nums opacity-80">{count}</span>
           </button>

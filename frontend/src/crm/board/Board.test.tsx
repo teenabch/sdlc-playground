@@ -149,11 +149,11 @@ describe('Board', () => {
     const target = dealCard(/^Deal 3/)
     fireEvent.pointerDown(target, { isPrimary: true, button: 0, clientX: 10, clientY: 10 })
     fireEvent.pointerMove(document, { isPrimary: true, clientX: 40, clientY: 60 })
-    expect(document.querySelector('.shadow-lifted')).toHaveTextContent('Deal 3')
+    expect(document.querySelector('[class~="shadow-(--shadow-lifted)"]')).toHaveTextContent('Deal 3')
     fireEvent.pointerMove(document, { isPrimary: true, clientX: 60, clientY: 90 })
     fireEvent.pointerUp(document, { isPrimary: true, clientX: 60, clientY: 90 })
     await act(async () => {})
-    expect(document.querySelector('.shadow-lifted')).toBeNull()
+    expect(document.querySelector('[class~="shadow-(--shadow-lifted)"]')).toBeNull()
     expect(onMove).not.toHaveBeenCalled()
     // The click that ends a drag doesn't open the deal.
     fireEvent.click(target)

@@ -21,9 +21,9 @@ import { ActivityForm } from './forms/ActivityForm'
 import { useDeleteRecord, useFollowUpTick, useTimeline, type RecordKind, type TimelineEntry } from './queries'
 
 const TYPE_ICON: Record<TimelineEntry['type'], { icon: ReactNode; className: string; label: string }> = {
-  call: { icon: <Phone />, className: 'bg-primary text-ink', label: 'Call' },
-  email: { icon: <Mail />, className: 'bg-secondary text-ink', label: 'Email' },
-  note: { icon: <FileText />, className: 'bg-tertiary text-ink', label: 'Note' },
+  call: { icon: <Phone />, className: 'bg-primary text-midnight', label: 'Call' },
+  email: { icon: <Mail />, className: 'bg-secondary text-midnight', label: 'Email' },
+  note: { icon: <FileText />, className: 'bg-tertiary text-midnight', label: 'Note' },
   stage_change: { icon: <ArrowRight />, className: 'bg-info-chip text-white', label: 'Stage change' },
 }
 
@@ -133,7 +133,7 @@ function Entry({ entry, page, onEdit, onDelete }: EntryProps) {
           <IconButton
             label={`Delete ${entry.description}`}
             onClick={() => onDelete(entry)}
-            className="hover:text-alert-chip"
+            className="hover:text-alert-text"
           >
             <Trash2 />
           </IconButton>

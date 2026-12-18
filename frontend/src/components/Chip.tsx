@@ -2,11 +2,11 @@ import type { ReactNode } from 'react'
 
 export type ChipTone = 'alert' | 'lead' | 'qualified' | 'customer' | 'plain'
 
-// The brand color at 16% over white, with the -text shade for the label. Raspberry and
+// The brand color at 16% over the panel, with the -text shade for the label. Raspberry and
 // Cerulean fills carry white text on their -chip shade (D2.2).
 const TONES: Record<ChipTone, string> = {
   alert: 'bg-alert-chip text-white',
-  lead: 'bg-lead-chip-bg text-info-chip',
+  lead: 'bg-lead-chip-bg text-info-text',
   qualified: 'bg-qualified-chip-bg text-secondary-text',
   customer: 'bg-customer-chip-bg text-primary-text',
   plain: 'bg-bg text-ink',

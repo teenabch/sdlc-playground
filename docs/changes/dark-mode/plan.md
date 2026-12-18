@@ -68,52 +68,52 @@ Six phases. Each ends with `npm run check:quick` passing, and Phase 5 ends with 
 
 ### Phase 0: baseline light mode
 
-1. Before any color changes, write `e2e/light-unchanged.spec.ts`. It runs with reduced motion, so charts are fully drawn, and on the tests' fixed sample data. It takes a `toHaveScreenshot` at 1440 by 900 of:
-   - the dashboard, the three tables, the three kinds of record page and the board;
-   - the Add deal dialog, a picker list, the global search results and a message.
-2. Record the baseline with `--update-snapshots`. The branch has no code changes yet, so this is `main`.
-3. Prove whether Chrome resolves `var(--color-…)` in an SVG presentation attribute, such as Recharts' `fill=` and `stroke=`, or only in `style`. The answer decides how Phase 1 writes chart colors.
+- [x] 1. Before any color changes, write `e2e/light-unchanged.spec.ts`. It runs with reduced motion, so charts are fully drawn, and on the tests' fixed sample data. It takes a `toHaveScreenshot` at 1440 by 900 of:
+      - the dashboard, the three tables, the three kinds of record page and the board;
+      - the Add deal dialog, a picker list, the global search results and a message.
+- [x] 2. Record the baseline with `--update-snapshots`. The branch has no code changes yet, so this is `main`.
+- [x] 3. Prove whether Chrome resolves `var(--color-…)` in an SVG presentation attribute, such as Recharts' `fill=` and `stroke=`, or only in `style`. The answer decides how Phase 1 writes chart colors. **Result:** Chrome resolves `var()` in `fill=` and `stroke=` and repaints when the variable changes, so chart colors stay as attributes.
 
 ### Phase 1: every color becomes a token (light only, no visible change)
 
-1. Add the new tokens to `@theme` with their light values.
-2. Replace every literal color and every misused token in the files listed above. Split `--ink`'s four jobs: text, the sidebar, Negotiation's fill, and text on fills. Split `--alert-chip`'s two jobs: a fill and a text color.
-3. Add `revenueLabels.ts` and use it for the money labels. In light mode `--ink` and `--midnight` are equal, so nothing changes.
-4. Make the two spec fixes listed under Docs.
-5. Add `styles.test.ts` and `revenueLabels.test.ts`.
-6. Check the served CSS for each new variable (see risk 7).
-7. **Done when** `light-unchanged.spec.ts` shows no difference, with nothing masked, and the light-color assertions in `04-pipeline.spec.ts` and `06-dashboard.spec.ts` still pass unchanged.
+- [x] 1. Add the new tokens to `@theme` with their light values.
+- [x] 2. Replace every literal color and every misused token in the files listed above. Split `--ink`'s four jobs: text, the sidebar, Negotiation's fill, and text on fills. Split `--alert-chip`'s two jobs: a fill and a text color.
+- [x] 3. Add `revenueLabels.ts` and use it for the money labels. In light mode `--ink` and `--midnight` are equal, so nothing changes.
+- [x] 4. Make the two spec fixes listed under Docs.
+- [x] 5. Add `styles.test.ts` and `revenueLabels.test.ts`.
+- [x] 6. Check the served CSS for each new variable (see risk 7). **Result:** every new variable is in the built CSS.
+- [x] 7. **Done when** `light-unchanged.spec.ts` shows no difference, with nothing masked, and the light-color assertions in `04-pipeline.spec.ts` and `06-dashboard.spec.ts` still pass unchanged. **Result:** no difference at `threshold: 0` (Playwright's default 0.2 let a one-shade change through, so the spec sets 0), and the two specs pass. Light mode already fails three D2.2 pairings, so `styles.test.ts` checks those in dark mode only: the Lead chip's label (3.83:1), alert text on the late tint (4.00:1) and checkbox edges (2.18:1).
 
 ### Phase 2: dark values
 
-1. Add the `[data-theme='dark']` block with every dark value from D2.2, and `color-scheme: dark`.
-2. Add the contrast cases to `styles.test.ts`.
-3. Set the attribute by hand in DevTools and look at every screen in dark mode. Fix any text still on the wrong token.
-4. **Done when** the light baseline still shows no difference.
+- [x] 1. Add the `[data-theme='dark']` block with every dark value from D2.2, and `color-scheme: dark`. **Found:** Tailwind writes a shadow token's value into the utility, so `shadow-dialog` would ignore a dark `--shadow-dialog`. The five uses are now `shadow-(--shadow-dialog)` and `shadow-(--shadow-lifted)`, which read the variable.
+- [x] 2. Add the contrast cases to `styles.test.ts`.
+- [x] 3. Set the attribute by hand in DevTools and look at every screen in dark mode. Fix any text still on the wrong token. **Result:** every section, record page, the missing and unknown pages, the dialog with its errors, a picker, search, a message and a chart tooltip look right, with no text on the wrong token.
+- [x] 4. **Done when** the light baseline still shows no difference.
 
 ### Phase 3: the switch
 
-1. Write `lib/theme.ts`, then `ThemeToggle.tsx`, then put the toggle in `Shell.tsx`.
-2. Add the inline script to `index.html`.
-3. Clear the mode between tests in `test/setup.ts`.
-4. Write `theme.test.ts`, `ThemeToggle.test.tsx` and the `Shell.test.tsx` cases.
-5. **Done when** the light baseline shows no difference outside the toggle, which is masked with `toHaveScreenshot`'s `mask`.
+- [x] 1. Write `lib/theme.ts`, then `ThemeToggle.tsx`, then put the toggle in `Shell.tsx`.
+- [x] 2. Add the inline script to `index.html`.
+- [x] 3. Clear the mode between tests in `test/setup.ts`.
+- [x] 4. Write `theme.test.ts`, `ThemeToggle.test.tsx` and the `Shell.test.tsx` cases.
+- [x] 5. **Done when** the light baseline shows no difference outside the toggle, which is masked with `toHaveScreenshot`'s `mask`. **Result:** no difference. The toggle is hidden with `visibility: hidden` rather than masked, because a mask paints a box the baseline can't have; hidden, its place must match the empty sidebar.
 
 ### Phase 4: end-to-end proof
 
-1. Write `e2e/09-dark-mode.spec.ts`, including the contrast sweep.
-2. Run the sweep in light mode first as a control. If light mode fails it today, stop and take that to the owner rather than change light mode.
-3. Fix what the sweep finds in dark mode. The likely kind is text that inherits ink onto a bright fill.
-4. Run the whole Playwright suite.
+- [x] 1. Write `e2e/09-dark-mode.spec.ts`, including the contrast sweep.
+- [x] 2. Run the sweep in light mode first as a control. If light mode fails it today, stop and take that to the owner rather than change light mode. **Result:** light mode fails it today on two pairings that predate dark mode, a late card's close date on its tint (4.00:1) and the Lead chip's label (3.83:1). Light mode is left as it is: the sweep lets exactly those two through in light mode only, and they're with the owner (`docs/STATUS.md`).
+- [x] 3. Fix what the sweep finds in dark mode. The likely kind is text that inherits ink onto a bright fill. **Result:** the dark sweep found nothing.
+- [x] 4. Run the whole Playwright suite. **Result:** 123 passed.
 
 ### Phase 5: browser check, docs and close
 
-1. Do the D11 walk in Chrome, in both modes, at 1440 by 900 and 1280 by 720 (see Proof, By hand). Fix what's found.
-2. Run the light baseline one last time, with only the toggle masked.
-3. Take the four screenshots.
-4. Delete `e2e/light-unchanged.spec.ts` and its snapshots.
-5. Update `docs/STATUS.md`, and `docs/spec.md` if needed.
-6. **Done when** `npm run check` passes.
+- [x] 1. Do the D11 walk in Chrome, in both modes, at 1440 by 900 and 1280 by 720 (see Proof, By hand). Fix what's found. **Result:** nothing to fix, and no console errors. The browser's own date picker and select lists open outside the page, so they're left to the owner. At 1280 by 720, "so far" crowds the $100k label, the same as in light mode before this change.
+- [x] 2. Run the light baseline one last time, with only the toggle masked. **Result:** no difference.
+- [x] 3. Take the four screenshots.
+- [x] 4. Delete `e2e/light-unchanged.spec.ts` and its snapshots.
+- [x] 5. Update `docs/STATUS.md`, and `docs/spec.md` if needed.
+- [x] 6. **Done when** `npm run check` passes. **Result:** it passes (vitest 374, pytest 349, Playwright 123).
 
 ## Risks
 

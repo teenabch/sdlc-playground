@@ -46,7 +46,7 @@ export function niceMax(value: number): number {
 export const quarterTicks = (max: number) => [0, max / 4, max / 2, (max * 3) / 4, max]
 
 /** Pale horizontal grid lines only (D4.1). */
-export const GRID = '#E3EAEC'
+export const GRID = 'var(--color-grid)'
 
 /** The hover readout: the value first and strong, then what it is (dataviz, interaction). */
 export function TooltipBox({
@@ -57,7 +57,7 @@ export function TooltipBox({
   rows: { label: string; value: string; color?: string }[]
 }) {
   return (
-    <div className="rounded-control bg-panel px-3 py-2 text-small shadow-dialog">
+    <div className="rounded-control bg-panel px-3 py-2 text-small shadow-(--shadow-dialog)">
       <div className="mb-1 font-semibold">{title}</div>
       {rows.map((row) => (
         <div key={row.label} className="flex items-center gap-2">

@@ -20,7 +20,7 @@ export function Checkbox({ checked, onCheckedChange, label, disabled }: Props) {
       className="grid size-[18px] flex-none place-items-center rounded-[5px] bg-panel shadow-[inset_0_0_0_1.5px_var(--color-tick-edge)] data-[state=checked]:bg-primary data-[state=checked]:shadow-none"
     >
       <RadixCheckbox.Indicator>
-        <Check className="size-3 text-ink" strokeWidth={3} />
+        <Check className="size-3 text-midnight" strokeWidth={3} />
       </RadixCheckbox.Indicator>
     </RadixCheckbox.Root>
   )

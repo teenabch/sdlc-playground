@@ -324,6 +324,8 @@ Every color lives in `styles.css` as a token. Light values sit in `@theme`, and 
 | `--negotiation-text` | `#CDD8DB` | `#FFFFFF` | text on Negotiation's fill (light: 8.30:1; dark: 5.13:1) |
 | `--tick-edge` | `#9FB3BA` | `#6B8790` | checkbox edges (dark: 5.49:1) |
 | `--lead-chip-bg`, `--qualified-chip-bg`, `--customer-chip-bg` | `#DCEEF5`, `#FFF3DA`, `#D7F8EF` | `#03161C`, `#291F0B`, `#01221A` | status chips: the brand color at 16% over the panel |
+| `--selected-bg`, `--selected-text` | `#073B4C`, `#FFFFFF` | `#CDD8DB`, `#073B4C` | the chosen option of a segmented control: the dashboard's range, the contacts' status filter, an activity's type (light: 12.08:1; dark: 8.30:1). Midnight would vanish on black, so dark mode turns it to Sea Mist. |
+| `--quiet-hover` | `--neutral` at 60% | `#073B4C` | a quiet button's hover (dark: Sea Mist on it is 8.30:1) |
 | `--toast-bg`, `--toast-text` | `#073B4C`, `#FFFFFF` | `#CDD8DB`, `#073B4C` | messages (8.30:1 in dark). In dark mode a Midnight message would barely stand out from the page, so it turns to Sea Mist. |
 
 The other colors also have tokens with a value for each mode: chart grid lines, the funnel's outline and its pills, the "so far" shades, the chart hover band, the dialog overlay, shadows and the thin scrollbar. In dark mode, grid lines and outlines are faint Sea Mist rather than faint Midnight, and the "so far" shades are dimmer instead of paler.
@@ -408,7 +410,7 @@ Dashboard  Good morning. Here's where sales stand.          [3m][6m][12m][This y
 - **Revenue panel:**
   - A 52px figure at the top left on a backing in the panel's color, so grid lines never run through it. Above it, the label names the range, as in "Revenue won, last 12 months". Below it, deals won and lost.
   - Under it, a 2px Midnight line over a solid Sea Green area that runs to the panel's left, right and bottom edges.
-  - The money axis sits inside the panel on the right, and the month labels sit on the fill. Both are in `--midnight` in either mode, because muted ink is too faint on Sea Green and Sea Mist fails on it. The line and the hover dot are Midnight too, with the dot ringed in the panel's color.
+  - The money axis sits inside the panel on the right, and the month labels sit on the fill. The month labels are in `--midnight` in either mode, because muted ink is too faint on Sea Green and Sea Mist fails on it. Each money label is `--midnight` when its middle sits on the fill and `--ink` when it sits above it, on the panel. The "so far" label always sits above the line, so it's `--ink`. The line and the hover dot are Midnight, with the dot ringed in the panel's color.
 - **Pipeline strip:** open pipeline and expected revenue, then the stage band, 76px tall, with 2px gaps. Each block keeps a minimum width of 96px, so its label fits. New's block uses `--info-chip`, so its small white text passes contrast. Negotiation uses `--negotiation` with `--negotiation-text`, and the others have `--midnight` text.
 - **Bottom row:** the bar chart and the funnel, side by side at equal width.
 - **Follow-ups:** each item shows its checkbox, what it's about, then a second line with its date and the record it's on. Overdue ones carry a Raspberry chip, "7 days late". The heading counts overdue and upcoming items, and a line at the foot counts the ones not shown.

@@ -80,7 +80,7 @@ function DealDetail({ deal }: { deal: Deal }) {
                   label: open ? 'Expected close date' : 'Closed on',
                   value: (
                     <span className="inline-flex items-center gap-2">
-                      <span className={`nums ${deal.is_late ? 'font-semibold text-alert-chip' : ''}`}>
+                      <span className={`nums ${deal.is_late ? 'font-semibold text-alert-text' : ''}`}>
                         {date(deal.close_date)}
                       </span>
                       {deal.is_late && <LateChip />}

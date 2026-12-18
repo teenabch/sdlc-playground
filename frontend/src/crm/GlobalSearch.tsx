@@ -146,11 +146,11 @@ export function GlobalSearch() {
             onOpenAutoFocus={(event) => event.preventDefault()}
             // Clicking back into the search box keeps the results open.
             onInteractOutside={(event) => anchor.current?.contains(event.target as Node) && event.preventDefault()}
-            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-80 rounded-control bg-panel p-1 shadow-dialog"
+            className="z-50 w-[var(--radix-popover-trigger-width)] min-w-80 rounded-control bg-panel p-1 shadow-(--shadow-dialog)"
           >
             <Command.List className="scroll-quiet max-h-[60vh] overflow-y-auto" label="Search results">
               {results.isError && !data ? (
-                <p className="m-0 px-3 py-2.5 text-label text-alert-chip">
+                <p className="m-0 px-3 py-2.5 text-label text-alert-text">
                   Couldn't search. Check that Accountable is still running, then try again.
                 </p>
               ) : !data ? (

@@ -133,7 +133,7 @@ export function ActivityForm({ activity, on, onSaved, onCancel }: Props) {
                   className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
                   {...register('type')}
                 />
-                <span className="block rounded-[6px] px-3 py-[5px] text-label font-medium text-ink-muted peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-info">
+                <span className="block rounded-[6px] px-3 py-[5px] text-label font-medium text-ink-muted peer-checked:bg-selected-bg peer-checked:text-selected-text peer-focus-visible:outline-2 peer-focus-visible:outline-info">
                   {t.label}
                 </span>
               </label>

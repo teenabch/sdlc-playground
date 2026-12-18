@@ -27,6 +27,28 @@
   --color-qualified-chip-bg: #fff3da;
   --color-customer-chip-bg: #d7f8ef;
 
+  /* Dark mode (R13): tokens that split a light color's jobs, so each can change on its own. */
+  --color-midnight: #073b4c;
+  --color-info-text: #107fa4;
+  --color-alert-text: #d23e62;
+  --color-negotiation: #073b4c;
+  --color-negotiation-text: #cdd8db;
+  --color-toast-bg: #073b4c;
+  --color-toast-text: #ffffff;
+  --color-selected-bg: #073b4c;
+  --color-selected-text: #ffffff;
+  /* Written as Tailwind writes an opacity modifier, so light mode matches to the pixel. */
+  --color-quiet-hover: color-mix(in oklab, var(--color-neutral) 60%, transparent);
+  --color-overlay: color-mix(in oklab, var(--color-midnight) 35%, transparent);
+  --color-slot: color-mix(in oklab, var(--color-midnight) 7%, transparent);
+  --color-grid: #e3eaec;
+  --color-revenue-grid: rgb(7 59 76 / 14%);
+  --color-chart-hover: rgb(7 59 76 / 5%);
+  --color-funnel-edge: #b9c9ce;
+  --color-won-so-far: #82ebcf;
+  --color-lost-so-far: #e4ebed;
+  --color-scrollbar: rgb(7 59 76 / 18%);
+
   --font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
@@ -82,6 +104,49 @@
   }
 }
 
+/* Dark mode (R13, D2.2): every token that changes. Outside every layer, so it wins over
+   Tailwind's theme layer. Light mode is the absence of the attribute. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #04232e;
+  --color-panel: #000000;
+  --color-ink: #cdd8db;
+  --color-ink-muted: #8fa6ad;
+  --color-primary-text: #06d6a0;
+  --color-secondary-text: #ffc145;
+  --color-tertiary-text: #f78c6b;
+  --color-info-text: #4fb3d6;
+  --color-alert-text: #f2678a;
+  --color-late-tint: #260b12;
+  --color-negotiation: #2a7690;
+  --color-negotiation-text: #ffffff;
+  --color-tick-edge: #6b8790;
+  --color-lead-chip-bg: #03161c;
+  --color-qualified-chip-bg: #291f0b;
+  --color-customer-chip-bg: #01221a;
+  --color-toast-bg: #cdd8db;
+  --color-toast-text: #073b4c;
+  --color-selected-bg: #cdd8db;
+  --color-selected-text: #073b4c;
+  --color-quiet-hover: #073b4c;
+
+  /* Faint Sea Mist in place of faint Midnight; the "so far" shades are dimmer, not paler. */
+  --color-overlay: rgb(0 0 0 / 60%);
+  --color-slot: rgb(205 216 219 / 10%);
+  --color-grid: rgb(205 216 219 / 14%);
+  --color-revenue-grid: rgb(205 216 219 / 22%);
+  --color-chart-hover: rgb(205 216 219 / 8%);
+  --color-funnel-edge: #3e5961;
+  --color-won-so-far: #04805f;
+  --color-lost-so-far: #7b8284;
+  --color-scrollbar: rgb(205 216 219 / 22%);
+
+  /* A dark shadow can't show on black: a soft Sea Mist glow instead (D2.2). */
+  --shadow-lifted: 0 0 24px rgb(205 216 219 / 16%), 0 0 4px rgb(205 216 219 / 10%);
+  --shadow-dialog: 0 0 48px rgb(205 216 219 / 12%), 0 0 6px rgb(205 216 219 / 8%);
+}
+
 @layer base {
   html,
   body,
@@ -118,7 +183,7 @@
 /* A thin, pale scrollbar, for panels that scroll on their own, such as the board's columns. */
 @utility scroll-quiet {
   scrollbar-width: thin;
-  scrollbar-color: rgb(7 59 76 / 18%) transparent;
+  scrollbar-color: var(--color-scrollbar) transparent;
 }
 
 /* Numbers line up in columns (D2.1). */

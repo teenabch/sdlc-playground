@@ -3,8 +3,8 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 type Variant = 'primary' | 'quiet' | 'danger' | 'ghost'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-primary text-ink hover:brightness-95',
-  quiet: 'bg-bg text-ink hover:bg-neutral/60',
+  primary: 'bg-primary text-midnight hover:brightness-95',
+  quiet: 'bg-bg text-ink hover:bg-quiet-hover',
   // --alert-chip: white text on it passes contrast (D2.2, D4.5).
   danger: 'bg-alert-chip text-white hover:brightness-95',
   ghost: 'bg-transparent text-ink hover:bg-bg',

@@ -287,7 +287,7 @@ export function DataTable<T extends RowData>({
                         <IconButton
                           label={`Delete ${rowName(record)}`}
                           onClick={() => onDelete(record)}
-                          className="hover:text-alert-chip"
+                          className="hover:text-alert-text"
                         >
                           <Trash2 />
                         </IconButton>

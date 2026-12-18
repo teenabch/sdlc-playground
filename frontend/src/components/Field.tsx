@@ -8,7 +8,7 @@ import {
 } from 'react'
 
 const CONTROL =
-  'block w-full rounded-control bg-bg px-3 text-body text-ink placeholder:text-ink-muted/80 aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-alert-chip'
+  'block w-full rounded-control bg-bg px-3 text-body text-ink placeholder:text-ink-muted/80 aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-alert-text'
 
 type FieldProps = {
   label: string
@@ -28,7 +28,7 @@ export function Field({ label, required, error, hint, children }: FieldProps) {
       <Label.Root htmlFor={id} className="text-label font-semibold">
         {label}
         {required && (
-          <span className="text-alert-chip" aria-hidden="true">
+          <span className="text-alert-text" aria-hidden="true">
             {' '}
             *
           </span>
@@ -38,7 +38,7 @@ export function Field({ label, required, error, hint, children }: FieldProps) {
       {children({ id, describedBy: error ? errorId : undefined, invalid: Boolean(error) })}
       {hint && !error && <p className="m-0 text-small text-ink-muted">{hint}</p>}
       {error && (
-        <p id={errorId} role="alert" className="m-0 text-small font-semibold text-alert-chip">
+        <p id={errorId} role="alert" className="m-0 text-small font-semibold text-alert-text">
           {error}
         </p>
       )}

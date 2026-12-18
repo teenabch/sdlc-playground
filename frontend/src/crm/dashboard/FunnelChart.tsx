@@ -45,7 +45,7 @@ function Segment(props: FunnelTrapezoidItem) {
         x2={funnelRight + 6}
         y1={mid}
         y2={mid}
-        stroke="#B9C9CE"
+        stroke="var(--color-funnel-edge)"
         strokeDasharray="1 3"
       />
       {oneLine ? (
@@ -93,7 +93,7 @@ function Segment(props: FunnelTrapezoidItem) {
       {/* A short funnel has no room for the pills; the share is in the tooltip and the table. */}
       {payload.share_of_previous !== null && !oneLine && (
         <g>
-          <rect x={width - PILL_WIDTH} y={y - 9} width={PILL_WIDTH} height={18} rx={9} fill="#F0F4F5" />
+          <rect x={width - PILL_WIDTH} y={y - 9} width={PILL_WIDTH} height={18} rx={9} fill="var(--color-bg)" />
           <text
             x={width - PILL_WIDTH / 2}
             y={y + 4}

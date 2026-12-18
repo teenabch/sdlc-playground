@@ -42,7 +42,7 @@ export function CardFace({ card, compact }: { card: Card; compact: boolean }) {
       </div>
       <div className="nums mt-0.5 flex justify-between text-small leading-[18px] text-ink-muted">
         <span>{card.probability}%</span>
-        <span className={card.is_late ? 'font-semibold text-alert-chip' : ''} title={date(card.close_date)}>
+        <span className={card.is_late ? 'font-semibold text-alert-text' : ''} title={date(card.close_date)}>
           {shortDate(card.close_date)}
         </span>
       </div>

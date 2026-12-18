@@ -22,8 +22,8 @@ createRoot(document.getElementById('root')!).render(
         toastOptions={{
           className: 'font-sans',
           style: {
-            background: 'var(--color-ink)',
-            color: '#fff',
+            background: 'var(--color-toast-bg)',
+            color: 'var(--color-toast-text)',
             border: 'none',
             borderRadius: 'var(--radius-control)',
           },

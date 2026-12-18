@@ -23,7 +23,7 @@ export const STAGES: StageInfo[] = [
     isOpen: true,
     color: 'var(--color-info)',
     blockFill: 'var(--color-info-chip)',
-    blockText: '#FFFFFF',
+    blockText: 'var(--color-white)',
   },
   {
     key: 'qualified',
@@ -32,7 +32,7 @@ export const STAGES: StageInfo[] = [
     isOpen: true,
     color: 'var(--color-secondary)',
     blockFill: 'var(--color-secondary)',
-    blockText: 'var(--color-ink)',
+    blockText: 'var(--color-midnight)',
   },
   {
     key: 'proposal',
@@ -41,16 +41,16 @@ export const STAGES: StageInfo[] = [
     isOpen: true,
     color: 'var(--color-tertiary)',
     blockFill: 'var(--color-tertiary)',
-    blockText: 'var(--color-ink)',
+    blockText: 'var(--color-midnight)',
   },
   {
     key: 'negotiation',
     label: 'Negotiation',
     probability: 70,
     isOpen: true,
-    color: 'var(--color-ink)',
-    blockFill: 'var(--color-ink)',
-    blockText: 'var(--color-ink-on-dark)',
+    color: 'var(--color-negotiation)',
+    blockFill: 'var(--color-negotiation)',
+    blockText: 'var(--color-negotiation-text)',
   },
   {
     key: 'won',
@@ -59,7 +59,7 @@ export const STAGES: StageInfo[] = [
     isOpen: false,
     color: 'var(--color-primary)',
     blockFill: 'var(--color-primary)',
-    blockText: 'var(--color-ink)',
+    blockText: 'var(--color-midnight)',
   },
   {
     key: 'lost',
@@ -68,7 +68,7 @@ export const STAGES: StageInfo[] = [
     isOpen: false,
     color: 'var(--color-neutral)',
     blockFill: 'var(--color-neutral)',
-    blockText: 'var(--color-ink)',
+    blockText: 'var(--color-midnight)',
   },
 ]
 

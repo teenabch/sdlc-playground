@@ -49,7 +49,7 @@ const CardList = memo(function CardList({ column, slotIndex, slotHeight, hiddenI
         key="slot"
         data-slot
         aria-hidden="true"
-        className="flex-none animate-slot rounded-card bg-ink/[7%]"
+        className="flex-none animate-slot rounded-card bg-slot"
         style={{ height: slotHeight }}
       />,
     )

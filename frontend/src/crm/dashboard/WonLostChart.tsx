@@ -16,8 +16,8 @@ import {
 import type { Dashboard } from '../queries'
 import { AXIS_TICK, ChartEmpty, FiguresTable, GRID, longMonth, monthLabel, TooltipBox } from './chartParts'
 
-const WON = { fill: '#06D6A0', current: '#82EBCF' }
-const LOST = { fill: '#CDD8DB', current: '#E4EBED' }
+const WON = { fill: 'var(--color-primary)', current: 'var(--color-won-so-far)' }
+const LOST = { fill: 'var(--color-neutral)', current: 'var(--color-lost-so-far)' }
 
 type Row = Dashboard['monthly'][number] & { label: string }
 
@@ -124,7 +124,7 @@ export function WonLostChart({ data }: { data: Dashboard }) {
             allowDecimals={false}
           />
           <Tooltip
-            cursor={{ fill: 'rgb(7 59 76 / 5%)' }}
+            cursor={{ fill: 'var(--color-chart-hover)' }}
             content={({ active, payload }) => {
               const row = payload?.[0]?.payload as Row | undefined
               if (!active || !row) return null

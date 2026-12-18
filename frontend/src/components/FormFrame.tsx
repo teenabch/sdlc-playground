@@ -38,7 +38,7 @@ export function FormFrame({ onSubmit, onCancel, submitLabel, children, error }: 
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
       {children}
       {error && (
-        <p role="alert" className="m-0 rounded-control bg-late-tint px-3 py-2 text-label font-semibold text-alert-chip">
+        <p role="alert" className="m-0 rounded-control bg-late-tint px-3 py-2 text-label font-semibold text-alert-text">
           {error}
         </p>
       )}

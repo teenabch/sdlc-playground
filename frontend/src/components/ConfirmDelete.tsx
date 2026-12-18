@@ -50,7 +50,7 @@ export function ConfirmDelete<T>({ open, onOpenChange, name, impact, wording, on
     >
       <div className="flex flex-col gap-2">
         {impact.isError ? (
-          <p role="alert" className="m-0 font-semibold text-alert-chip">
+          <p role="alert" className="m-0 font-semibold text-alert-text">
             Couldn't check what deleting this would change, so it can't be deleted right now. Close this and try again.
           </p>
         ) : text ? (
@@ -63,7 +63,7 @@ export function ConfirmDelete<T>({ open, onOpenChange, name, impact, wording, on
           <p className="m-0 text-ink-muted">Checking what this would change...</p>
         )}
         {failed && (
-          <p role="alert" className="m-0 font-semibold text-alert-chip">
+          <p role="alert" className="m-0 font-semibold text-alert-text">
             Couldn't delete this. Check that Accountable is still running, then try again.
           </p>
         )}

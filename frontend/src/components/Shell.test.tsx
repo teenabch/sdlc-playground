@@ -1,6 +1,6 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
-import { LayoutDashboard } from 'lucide-react'
+import { render, screen, within } from '@testing-library/react'
+import { Building2, Columns3, Handshake, LayoutDashboard, Users } from 'lucide-react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { BackendUnreachableError, createQueryClient } from '../lib/api'
@@ -38,7 +38,39 @@ function renderShell(fails: Error | null) {
   )
 }
 
+const SECTIONS = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/organizations', label: 'Organizations', icon: Building2 },
+  { to: '/contacts', label: 'Contacts', icon: Users },
+  { to: '/deals', label: 'Deals', icon: Handshake },
+  { to: '/pipeline', label: 'Pipeline', icon: Columns3 },
+]
+
+/** The shell with all five sections, opened at the address given. */
+function renderAt(address: string) {
+  const router = createMemoryRouter(
+    [{ path: '/', element: <Shell nav={SECTIONS} />, children: [{ path: '*', element: <p>screen</p> }] }],
+    { initialEntries: [address] },
+  )
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+}
+
 describe('Shell', () => {
+  for (const address of ['/', '/organizations', '/contacts', '/deals', '/pipeline', '/deals/7']) {
+    it(`has the Dark mode toggle in the sidebar, after the five sections, at ${address}`, () => {
+      renderAt(address)
+      const sidebar = screen.getByRole('complementary')
+      const toggle = within(sidebar).getByRole('button', { name: 'Dark mode' })
+      const sections = within(sidebar).getByRole('navigation', { name: 'Sections' })
+      expect(within(sections).getAllByRole('link')).toHaveLength(5)
+      expect(sections.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+  }
+
   it('shows the connection-lost banner while a read fails as unreachable', async () => {
     renderShell(new BackendUnreachableError())
     expect(await screen.findByRole('alert')).toHaveTextContent(

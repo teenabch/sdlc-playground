@@ -2,6 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Applies a remembered dark mode before anything draws, so a reload never flashes light
+         (R13.3). A classic script, because module scripts wait. The key matches lib/theme.ts. -->
+    <script>
+      try {
+        if (localStorage.getItem('accountable.theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark'
+          document.documentElement.style.colorScheme = 'dark'
+        }
+      } catch {
+        // Storage is blocked: light, with no error.
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>

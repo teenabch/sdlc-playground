@@ -28,11 +28,11 @@ export function Dialog({ open, onOpenChange, title, description, children, width
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-40 animate-fade-in bg-ink/35" />
+        <RadixDialog.Overlay className="fixed inset-0 z-40 animate-fade-in bg-overlay" />
         <RadixDialog.Content
           onOpenAutoFocus={focusMarkedField}
           style={{ width }}
-          className="fixed top-[12vh] left-1/2 z-50 max-h-[80vh] max-w-[calc(100vw-32px)] -translate-x-1/2 animate-fade-in overflow-y-auto rounded-panel bg-panel p-6 shadow-dialog"
+          className="fixed top-[12vh] left-1/2 z-50 max-h-[80vh] max-w-[calc(100vw-32px)] -translate-x-1/2 animate-fade-in overflow-y-auto rounded-panel bg-panel p-6 shadow-(--shadow-dialog)"
         >
           <div className="mb-4 flex items-start gap-3">
             <RadixDialog.Title className="m-0 flex-1 text-section font-semibold">{title}</RadixDialog.Title>

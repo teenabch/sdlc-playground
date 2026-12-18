@@ -8,6 +8,7 @@ import {
   Area,
   CartesianGrid,
   Line,
+  Text,
   Tooltip,
   XAxis,
   YAxis,
@@ -15,6 +16,7 @@ import {
   useChartWidth,
   useYAxisScale,
   type AreaRevealShapeProps,
+  type TextProps,
 } from 'recharts'
 import { axisMoney, money } from '../../lib/format'
 import type { Dashboard } from '../queries'
@@ -28,8 +30,11 @@ import {
   quarterTicks,
   TooltipBox,
 } from './chartParts'
+import { moneyLabelColor } from './revenueLabels'
 
-const INK = '#073B4C'
+const MIDNIGHT = 'var(--color-midnight)'
+// The month labels are always on the fill (D4.1).
+const MONTH_TICK = { ...AXIS_TICK, fill: MIDNIGHT }
 
 /** The area, stretched from the panel's left edge to its right and down to its foot. */
 function EdgeArea(props: AreaRevealShapeProps) {
@@ -52,11 +57,33 @@ function SoFarDot(props: { cx?: number; cy?: number; index?: number; payload?: R
   const labelY = Math.min(cy, previousY ?? cy) - 10
   return (
     <g>
-      <circle cx={cx} cy={cy} r={4} fill={INK} />
-      <text x={cx - 8} y={labelY} textAnchor="end" style={{ ...AXIS_TICK, fill: INK }}>
+      <circle cx={cx} cy={cy} r={4} fill={MIDNIGHT} />
+      {/* Always above the line, so on the panel. */}
+      <text x={cx - 8} y={labelY} textAnchor="end" style={AXIS_TICK}>
         {axisMoney(payload.revenue)} so far
       </text>
     </g>
+  )
+}
+
+type MoneyTickProps = TextProps & {
+  payload?: { value: number }
+  index?: number
+  tickFormatter?: (value: number, index: number) => string
+  /** This month's revenue, where the fill's top meets the right-hand edge. */
+  lastRevenue: number
+}
+
+/** A money label, in Midnight on the fill or ink above it (D4.1). */
+function MoneyTick({ payload, index = 0, tickFormatter, lastRevenue, ...props }: MoneyTickProps) {
+  const yScale = useYAxisScale()
+  const fillTop = yScale?.(lastRevenue)
+  const value = payload?.value ?? 0
+  const fill = fillTop === undefined ? AXIS_TICK.fill : moneyLabelColor(Number(props.y), fillTop)
+  return (
+    <Text {...props} {...AXIS_TICK} fill={fill}>
+      {tickFormatter ? tickFormatter(value, index) : String(value)}
+    </Text>
   )
 }
 
@@ -95,19 +122,19 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
             dataKey="revenue"
             type="linear"
             stroke="none"
-            fill="#06D6A0"
+            fill="var(--color-primary)"
             fillOpacity={1}
             shape={(p: AreaRevealShapeProps) => <EdgeArea {...p} />}
             activeDot={false}
             isAnimationActive="auto"
           />
-          {/* Over the fill, grid lines and axis text are in ink: muted ink is too faint on Sea Green. */}
-          <CartesianGrid vertical={false} stroke="rgb(7 59 76 / 14%)" zIndex={600} />
+          {/* Over the fill, grid lines and month labels are in Midnight: muted ink is too faint on Sea Green. */}
+          <CartesianGrid vertical={false} stroke="var(--color-revenue-grid)" zIndex={600} />
           <XAxis
             dataKey="label"
             axisLine={false}
             tickLine={false}
-            tick={AXIS_TICK}
+            tick={MONTH_TICK}
             interval="preserveStartEnd"
             padding={{ left: 0, right: 0 }}
             tickMargin={10}
@@ -116,7 +143,7 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
             orientation="right"
             axisLine={false}
             tickLine={false}
-            tick={AXIS_TICK}
+            tick={<MoneyTick lastRevenue={rows[last]?.revenue ?? 0} />}
             tickFormatter={axisMoney}
             width={56}
             ticks={quarterTicks(top)}
@@ -125,17 +152,17 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
           <Line
             dataKey="solid"
             type="linear"
-            stroke={INK}
+            stroke={MIDNIGHT}
             strokeWidth={2}
             strokeLinejoin="round"
             dot={false}
-            activeDot={{ r: 4, fill: INK, stroke: '#FFFFFF', strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: MIDNIGHT, stroke: 'var(--color-panel)', strokeWidth: 2 }}
             isAnimationActive="auto"
           />
           <Line
             dataKey="soFar"
             type="linear"
-            stroke={INK}
+            stroke={MIDNIGHT}
             strokeWidth={2}
             strokeDasharray="5 4"
             dot={(p) => <SoFarDot key="so-far" {...p} last={last} previous={rows[last - 1]?.revenue} />}
@@ -143,14 +170,14 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
             isAnimationActive="auto"
           />
           <Tooltip
-            cursor={{ stroke: INK, strokeWidth: 1 }}
+            cursor={{ stroke: MIDNIGHT, strokeWidth: 1 }}
             content={({ active, payload }) => {
               const row = payload?.[0]?.payload as Row | undefined
               if (!active || !row) return null
               return (
                 <TooltipBox
                   title={longMonth(row.month)}
-                  rows={[{ label: row.current ? 'won so far' : 'won', value: money(row.revenue), color: INK }]}
+                  rows={[{ label: row.current ? 'won so far' : 'won', value: money(row.revenue), color: MIDNIGHT }]}
                 />
               )
             }}

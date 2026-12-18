@@ -273,7 +273,7 @@ export function Board({ board, onMove, onAdd, onOpen }: Props) {
         <div
           ref={layer}
           aria-hidden="true"
-          className={`${cardClass(drag.card, isCompact(drag.origin.stage))} pointer-events-none fixed z-50 shadow-lifted`}
+          className={`${cardClass(drag.card, isCompact(drag.origin.stage))} pointer-events-none fixed z-50 shadow-(--shadow-lifted)`}
           style={{ left: drag.rect.left, top: drag.rect.top, width: drag.rect.width, transform: 'rotate(-2deg)' }}
         >
           <CardFace card={drag.card} compact={isCompact(drag.origin.stage)} />

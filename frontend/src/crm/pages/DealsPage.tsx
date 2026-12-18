@@ -61,7 +61,7 @@ const columns: TableColumn<Deal>[] = [
     sortValue: (d) => d.close_date,
     cell: (d) => (
       <span className="inline-flex items-center gap-2 whitespace-nowrap">
-        <span className={`nums text-number ${d.is_late ? 'font-semibold text-alert-chip' : ''}`}>
+        <span className={`nums text-number ${d.is_late ? 'font-semibold text-alert-text' : ''}`}>
           {date(d.close_date)}
         </span>
         {d.is_late && <LateChip />}
